@@ -27,12 +27,15 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${ runner.os }-${ hashFiles('gradle.properties', 'build.gradle.kts', 'app/build.gradle.kts', 'settings.gradle.kts') }
+          key: gradle-${{ runner.os }}-${{ hashFiles('gradle.properties', 'build.gradle.kts', 'app/build.gradle.kts', 'settings.gradle.kts') }}
           restore-keys: |
-            gradle-${ runner.os }-
+            gradle-${{ runner.os }}-
 
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
+
+      - name: Remove local aapt2 override
+        run: sed -i '/android.aapt2FromMavenOverride/d' gradle.properties
 
       - name: Run Android unit tests
         run: ./gradlew :app:testDebugUnitTest
