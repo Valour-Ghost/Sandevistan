@@ -14,11 +14,11 @@ SANDEVISTAN is a native Android application built with Kotlin and Jetpack Compos
 - **UI Toolkit:** Jetpack Compose with Material 3
 - **Build System:** Gradle (AGP 9.0.0)
 - **Architecture:** Modular, maintainable Android architecture with clean UI/logic separation
-- **ViewModel:** lifecycle-aware components via `androidx.lifecycle:lifecycle-viewmodel-compose`
-- **Navigation:** `androidx.navigation:navigation-compose` with bottom navigation bar
-- **Design Tokens:** Monochrome terminal (deep black background, white primary text, neutral grey secondary text, monochrome borders)
+- **ViewModel:** lifecycle-aware components via `androidx.lifecycle:lifecycle-viewmodel-compose` and `lifecycle-runtime-compose`
+- **Navigation:** `androidx.navigation:navigation-compose` with bottom navigation bar and sealed routes
+- **Design Tokens:** Monochrome terminal (`ui/theme/Color.kt`, `Type.kt`, `Shape.kt`, `Dimens.kt`)
 - **Minimum SDK:** Android 8.0 (API 26)
-- **Target SDK:** Android 16 (API 35)
+- **Target SDK:** 35 (Android 15)
 
 ## Build Instructions
 
@@ -88,12 +88,14 @@ All acceptance criteria verified:
 ## Design System
 
 - Deep black background (#000000)
+- Surface `#0A0A0A`, elevated `#121212`, pressed `#1A1A1A`
 - White primary text (#FFFFFF)
-- Neutral grey secondary text (#9E9E9E)
-- Monochrome borders (#333333)
-- Monospaced typography for terminal elements
+- Secondary grey `#A8A8A8`, muted grey `#8A8A8A`, disabled `#5A5A5A`
+- Monochrome borders `#2A2A2A` and `#333333`
+- Sharp corners (0dp), 1dp borders, minimum 48dp touch targets
+- Monospaced typography for terminal elements, minimum 11sp captions
 - No green, blue, cyan or coloured glow
-- Clean, professional cybersecurity operations console
+- Edge-to-edge layout with Scoped Scaffold inset padding on every screen
 
 ## Root Architecture
 
@@ -109,3 +111,12 @@ All acceptance criteria verified:
 - **Module Detail** — Description, operating mode, capabilities, implementation status per module
 - **Activity** — Local activity/history log with empty state
 - **Settings** — Application info, device info, operating mode info, theme info, version info
+
+## UI Architecture Notes
+
+- Each screen lives in its own file under `ui/screens/`
+- Shared components are in `ui/components/TerminalComponents.kt`
+- Navigation routes are sealed in `ui/navigation/Routes.kt`
+- Activity state is exposed via `StateFlow` and collected with lifecycle awareness
+- Device telemetry is collected once through `DeviceTelemetryProvider` and cached in the ViewModel
+- Release builds enable R8 minification and resource shrinking
