@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -29,8 +30,6 @@ import com.sandevistan.ready.ui.theme.SandDimens
 import com.sandevistan.ready.ui.theme.SandSpacing
 import com.sandevistan.ready.ui.viewmodel.SandevistanViewModel
 
-private val modules = ModuleRegistry.modules
-
 @Composable
 fun DashboardScreen(padding: PaddingValues, navController: NavController) {
     val viewModel: SandevistanViewModel = viewModel()
@@ -44,25 +43,25 @@ fun DashboardScreen(padding: PaddingValues, navController: NavController) {
             .verticalScroll(rememberScrollState())
             .padding(horizontal = SandDimens.screenHorizontal, vertical = SandDimens.screenHorizontal)
     ) {
-        TerminalText(text = "SANDEVISTAN", color = SandColors.TextPrimary, fontSize = 28.spValue, bold = true)
+        TerminalText(text = "SANDEVISTAN", color = SandColors.TextPrimary, fontSize = 28.sp, bold = true)
         TerminalText(
             text = "CYBERSECURITY OPERATIONS TERMINAL",
             color = SandColors.TextMuted,
-            fontSize = 13.spValue
+            fontSize = 13.sp
         )
         SectionDivider()
 
         TerminalSectionCard(
             title = "DEVICE STATUS",
             content = {
-                TerminalText(text = "Manufacturer: ${telemetry.manufacturer}", color = SandColors.TextSecondary, fontSize = 13.spValue)
-                TerminalText(text = "Model: ${telemetry.model}", color = SandColors.TextSecondary, fontSize = 13.spValue)
-                TerminalText(text = "Device: ${telemetry.device}", color = SandColors.TextSecondary, fontSize = 13.spValue)
-                TerminalText(text = "Board: ${telemetry.board}", color = SandColors.TextSecondary, fontSize = 13.spValue)
-                TerminalText(text = "Hardware: ${telemetry.hardware}", color = SandColors.TextSecondary, fontSize = 13.spValue)
-                TerminalText(text = "Android: ${telemetry.androidVersion} (SDK ${telemetry.apiLevel})", color = SandColors.TextSecondary, fontSize = 13.spValue)
-                TerminalText(text = "Security Patch: ${telemetry.securityPatch}", color = SandColors.TextSecondary, fontSize = 13.spValue)
-                TerminalText(text = "ABIs: ${telemetry.supportedAbis.joinToString(", ")}", color = SandColors.TextSecondary, fontSize = 13.spValue)
+                TerminalText(text = "Manufacturer: ${telemetry.manufacturer}", color = SandColors.TextSecondary, fontSize = 13.sp)
+                TerminalText(text = "Model: ${telemetry.model}", color = SandColors.TextSecondary, fontSize = 13.sp)
+                TerminalText(text = "Device: ${telemetry.device}", color = SandColors.TextSecondary, fontSize = 13.sp)
+                TerminalText(text = "Board: ${telemetry.board}", color = SandColors.TextSecondary, fontSize = 13.sp)
+                TerminalText(text = "Hardware: ${telemetry.hardware}", color = SandColors.TextSecondary, fontSize = 13.sp)
+                TerminalText(text = "Android: ${telemetry.androidVersion} (SDK ${telemetry.apiLevel})", color = SandColors.TextSecondary, fontSize = 13.sp)
+                TerminalText(text = "Security Patch: ${telemetry.securityPatch}", color = SandColors.TextSecondary, fontSize = 13.sp)
+                TerminalText(text = "ABIs: ${telemetry.supportedAbis.joinToString(", ")}", color = SandColors.TextSecondary, fontSize = 13.sp)
             }
         )
         SectionDivider()
@@ -70,9 +69,9 @@ fun DashboardScreen(padding: PaddingValues, navController: NavController) {
         TerminalSectionCard(
             title = "ROOT MODE STATUS",
             content = {
-                TerminalText(text = "Mode: ${OperatingMode.NON_ROOT.label}", color = SandColors.TextMuted, fontSize = 13.spValue)
-                TerminalText(text = "Status: NOT ENABLED", color = SandColors.TextMuted, fontSize = 13.spValue)
-                TerminalText(text = "Root: NOT VERIFIED - strict non-root enforcement active", color = SandColors.TextMuted, fontSize = 13.spValue)
+                TerminalText(text = "Mode: ${OperatingMode.NON_ROOT.label}", color = SandColors.TextMuted, fontSize = 13.sp)
+                TerminalText(text = "Status: NOT ENABLED", color = SandColors.TextMuted, fontSize = 13.sp)
+                TerminalText(text = "Root: NOT VERIFIED - strict non-root enforcement active", color = SandColors.TextMuted, fontSize = 13.sp)
             }
         )
         SectionDivider()
@@ -80,11 +79,11 @@ fun DashboardScreen(padding: PaddingValues, navController: NavController) {
         TerminalSectionCard(
             title = "MODULE AVAILABILITY",
             content = {
-                modules.forEach { m ->
+                ModuleRegistry.modules.forEach { m ->
                     TerminalText(
                         text = "${m.index}. ${m.name} - [${m.status.badge}]",
                         color = SandColors.TextMuted,
-                        fontSize = 13.spValue
+                        fontSize = 13.sp
                     )
                 }
             }
@@ -95,15 +94,15 @@ fun DashboardScreen(padding: PaddingValues, navController: NavController) {
             title = "RECENT ACTIVITY",
             content = {
                 if (entries.isEmpty()) {
-                    TerminalText(text = "No activity recorded yet.", color = SandColors.TextMuted, fontSize = 13.spValue)
+                    TerminalText(text = "No activity recorded yet.", color = SandColors.TextMuted, fontSize = 13.sp)
                 } else {
                     entries.take(5).forEach { entry ->
                         Row(modifier = Modifier.padding(vertical = SandSpacing.xs)) {
-                            TerminalText(text = entry.status, color = SandColors.TextMuted, fontSize = 12.spValue)
+                            TerminalText(text = entry.status, color = SandColors.TextMuted, fontSize = 12.sp)
                             TerminalText(
                                 text = entry.action,
                                 color = SandColors.TextPrimary,
-                                fontSize = 12.spValue,
+                                fontSize = 12.sp,
                                 modifier = Modifier.padding(start = SandSpacing.sm)
                             )
                         }
