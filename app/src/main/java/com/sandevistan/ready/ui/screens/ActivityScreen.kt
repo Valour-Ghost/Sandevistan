@@ -18,7 +18,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sandevistan.ready.ui.components.SectionDivider
 import com.sandevistan.ready.ui.components.TerminalButton
 import com.sandevistan.ready.ui.components.TerminalSectionCard
@@ -29,8 +28,10 @@ import com.sandevistan.ready.ui.theme.SandSpacing
 import com.sandevistan.ready.ui.viewmodel.SandevistanViewModel
 
 @Composable
-fun ActivityScreen(padding: PaddingValues) {
-    val viewModel: SandevistanViewModel = viewModel()
+fun ActivityScreen(
+    padding: PaddingValues,
+    viewModel: SandevistanViewModel
+) {
     val entries by viewModel.activityEntries.collectAsStateWithLifecycle()
 
     LazyColumn(
