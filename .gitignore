@@ -1,0 +1,22 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+.DS_Store
+
+# Harness / local tooling internals
+.harness/
+.harness-scratch/
+.kotlin/
+kotlin/
+
+# Local secrets / signing keys
+*.jks
+*.keystore
+*.key
+*.p12
+secrets/
+local-secrets.properties
+keystore.properties
