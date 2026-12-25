@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.sp
 import com.sandevistan.ready.core.registry.ModuleRegistry
 import com.sandevistan.ready.ui.components.ModuleCard
 import com.sandevistan.ready.ui.components.SectionDivider
@@ -14,8 +15,6 @@ import com.sandevistan.ready.ui.components.TerminalText
 import com.sandevistan.ready.ui.theme.SandColors
 import com.sandevistan.ready.ui.theme.SandDimens
 import com.sandevistan.ready.ui.theme.SandSpacing
-
-private val modules = ModuleRegistry.modules
 
 @Composable
 fun ModulesScreen(
@@ -32,15 +31,15 @@ fun ModulesScreen(
         )
     ) {
         item {
-            TerminalText(text = "MODULES", color = SandColors.TextPrimary, fontSize = 22.spValue, bold = true)
+            TerminalText(text = "MODULES", color = SandColors.TextPrimary, fontSize = 22.sp, bold = true)
             TerminalText(
                 text = "Select a module to open its dedicated screen.",
                 color = SandColors.TextMuted,
-                fontSize = 13.spValue
+                fontSize = 13.sp
             )
             SectionDivider()
         }
-        items(modules, key = { it.id }) { module ->
+        items(ModuleRegistry.modules, key = { it.id }) { module ->
             ModuleCard(
                 descriptor = module,
                 onClick = { onModuleClick(module.id) },
