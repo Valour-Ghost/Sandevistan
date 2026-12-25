@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -14,14 +16,16 @@ import com.sandevistan.ready.ui.screens.DashboardScreen
 import com.sandevistan.ready.ui.screens.ModuleScreen
 import com.sandevistan.ready.ui.screens.ModulesScreen
 import com.sandevistan.ready.ui.screens.SettingsScreen
+import com.sandevistan.ready.ui.viewmodel.SandevistanViewModel
 
 @Composable
 fun SandevistanNavHost() {
     val navController = rememberNavController()
+    val viewModel: SandevistanViewModel = viewModel()
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = { SandevistanBottomBar(navController) },
-        containerColor = androidx.compose.ui.graphics.Color.Black
+        containerColor = Color.Black
     ) { padding ->
         NavHost(
             navController = navController,
@@ -29,7 +33,11 @@ fun SandevistanNavHost() {
             modifier = Modifier.fillMaxSize()
         ) {
             composable(SandevistanRoute.Dashboard.route) {
-                DashboardScreen(padding = padding, navController = navController)
+                DashboardScreen(
+                    padding = padding,
+                    navController = navController,
+                    viewModel = viewModel
+                )
             }
             composable(SandevistanRoute.Modules.route) {
                 ModulesScreen(
@@ -40,11 +48,15 @@ fun SandevistanNavHost() {
                 )
             }
             composable(SandevistanRoute.Activity.route) {
-                ActivityScreen(padding = padding)
+                ActivityScreen(
+                    padding = padding,
+                    viewModel = viewModel
+                )
             }
             composable(SandevistanRoute.Settings.route) {
                 SettingsScreen(
                     padding = padding,
+                    viewModel = viewModel,
                     onBackToDashboard = { navController.navigateToTab(SandevistanRoute.Dashboard.route) }
                 )
             }
