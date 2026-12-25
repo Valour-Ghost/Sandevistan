@@ -6,14 +6,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,9 +22,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.TextUnit
+import com.sandevistan.ready.core.model.Capability
+import com.sandevistan.ready.core.model.ModuleDescriptor
+import com.sandevistan.ready.ui.theme.SandColors
+import com.sandevistan.ready.ui.theme.SandDimens
+import com.sandevistan.ready.ui.theme.SandSpacing
 
 @Composable
 fun TerminalSectionCard(
@@ -36,18 +42,17 @@ fun TerminalSectionCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(padding)
-            .padding(vertical = 8.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF0D0D0D)),
-        border = BorderStroke(width = 1.dp, color = Color(0xFF333333))
+            .padding(vertical = SandSpacing.sm),
+        shape = MaterialTheme.shapes.small,
+        colors = CardDefaults.cardColors(containerColor = SandColors.Surface),
+        border = BorderStroke(SandDimens.border, SandColors.BorderStrong)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(SandDimens.cardPadding)) {
             Text(
                 text = title,
-                color = Color(0xFF9E9E9E),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Monospace,
-                modifier = Modifier.padding(bottom = 12.dp)
+                style = MaterialTheme.typography.titleSmall,
+                color = SandColors.TextSecondary,
+                modifier = Modifier.padding(bottom = SandSpacing.md)
             )
             content()
         }
@@ -58,7 +63,7 @@ fun TerminalSectionCard(
 fun TerminalText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.White,
+    color: Color = SandColors.TextPrimary,
     fontSize: TextUnit = 14.sp,
     bold: Boolean = false,
     monospace: Boolean = true
@@ -68,78 +73,136 @@ fun TerminalText(
         modifier = modifier,
         color = color,
         fontSize = fontSize,
+        lineHeight = (fontSize.value * 1.35f).sp,
         fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
         fontFamily = if (monospace) FontFamily.Monospace else FontFamily.Default
     )
 }
 
 @Composable
+fun TerminalButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = SandDimens.touchTarget),
+        border = BorderStroke(SandDimens.border, SandColors.BorderStrong),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = SandColors.SurfaceElevated,
+            contentColor = SandColors.TextPrimary
+        )
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge
+        )
+    }
+}
+
+@Composable
+fun StatusBadge(
+    text: String,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        color = SandColors.SurfacePressed,
+        shape = MaterialTheme.shapes.extraSmall,
+        border = BorderStroke(SandDimens.border, SandColors.BorderStrong)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            color = SandColors.TextSecondary,
+            modifier = Modifier.padding(horizontal = SandSpacing.sm, vertical = SandSpacing.xs)
+        )
+    }
+}
+
+@Composable
 fun ModuleCard(
-    descriptor: com.sandevistan.ready.core.model.ModuleDescriptor,
+    descriptor: ModuleDescriptor,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clickable { onClick() },
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF0D0D0D)),
-        border = BorderStroke(width = 1.dp, color = Color(0xFF333333))
+            .clickable(onClick = onClick),
+        shape = MaterialTheme.shapes.small,
+        colors = CardDefaults.cardColors(containerColor = SandColors.Surface),
+        border = BorderStroke(SandDimens.border, SandColors.BorderStrong)
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(SandDimens.cardPadding),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(SandSpacing.md)
         ) {
-            Column {
-                TerminalText(text = descriptor.name, color = Color.White, fontSize = 16.sp, bold = true)
-                Spacer(modifier = Modifier.height(4.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                TerminalText(
+                    text = descriptor.name,
+                    color = SandColors.TextPrimary,
+                    fontSize = 16.sp,
+                    bold = true
+                )
                 TerminalText(
                     text = "${descriptor.codeName}  •  ${descriptor.category}",
-                    color = Color(0xFF9E9E9E),
-                    fontSize = 11.sp
+                    color = SandColors.TextMuted,
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(top = SandSpacing.xs)
                 )
-                Spacer(modifier = Modifier.height(6.dp))
-                TerminalText(
-                    text = "[STATUS] ${descriptor.status.badge}",
-                    color = Color(0xFF9E9E9E),
-                    fontSize = 11.sp
+                StatusBadge(
+                    text = descriptor.status.badge,
+                    modifier = Modifier.padding(top = SandSpacing.sm)
                 )
             }
-            TerminalText(text = ">", color = Color(0xFF9E9E9E), fontSize = 18.sp)
+            TerminalText(
+                text = ">",
+                color = SandColors.TextMuted,
+                fontSize = 18.sp,
+                modifier = Modifier.align(Alignment.CenterVertically)
+            )
         }
     }
 }
 
 @Composable
 fun CapabilityListItem(
-    capability: com.sandevistan.ready.core.model.Capability,
+    capability: Capability,
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = SandSpacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(SandSpacing.sm)
     ) {
         TerminalText(
             text = capability.name,
-            color = Color.White,
-            fontSize = 12.sp
+            color = SandColors.TextPrimary,
+            fontSize = 13.sp,
+            modifier = Modifier.weight(1f)
         )
-        Spacer(modifier = Modifier.weight(1f))
         TerminalText(
             text = capability.requiredMode.label,
-            color = Color(0xFF9E9E9E),
-            fontSize = 10.sp
+            color = SandColors.TextMuted,
+            fontSize = 11.sp
         )
     }
 }
 
 @Composable
 fun SectionDivider(modifier: Modifier = Modifier) {
-    Spacer(
+    Surface(
         modifier = modifier
             .fillMaxWidth()
-            .height(1.dp)
-            .padding(vertical = 8.dp)
-    )
+            .padding(vertical = SandSpacing.sm)
+            .heightIn(min = 1.dp, max = 1.dp),
+        color = SandColors.Border
+    ) {}
 }
