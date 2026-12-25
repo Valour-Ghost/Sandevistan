@@ -1,5 +1,6 @@
 package com.sandevistan.ready.core.telemetry
 
+import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
 import com.sandevistan.ready.core.model.DeviceTelemetry
@@ -9,8 +10,8 @@ import com.sandevistan.ready.core.model.RootStatus
 object DeviceTelemetryProvider {
 
     fun collect(context: Context): DeviceTelemetry {
-        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
-        val memInfo = android.app.ActivityManager.MemoryInfo()
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val memInfo = ActivityManager.MemoryInfo()
         am.getMemoryInfo(memInfo)
 
         return DeviceTelemetry(
@@ -25,8 +26,8 @@ object DeviceTelemetryProvider {
             supportedAbis = Build.SUPPORTED_ABIS.toList(),
             operatingMode = OperatingMode.NON_ROOT,
             rootStatus = RootStatus.NOT_ENABLED,
-            totalMemoryBytes = memInfo.totalMem.toLong() * 1024L,
-            availableMemoryBytes = memInfo.availMem.toLong() * 1024L
+            totalMemoryBytes = memInfo.totalMem,
+            availableMemoryBytes = memInfo.availMem
         )
     }
 }
