@@ -9,13 +9,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.sandevistan.ready.core.model.OperatingMode
 import com.sandevistan.ready.core.registry.ModuleRegistry
@@ -31,8 +29,11 @@ import com.sandevistan.ready.ui.theme.SandSpacing
 import com.sandevistan.ready.ui.viewmodel.SandevistanViewModel
 
 @Composable
-fun DashboardScreen(padding: PaddingValues, navController: NavController) {
-    val viewModel: SandevistanViewModel = viewModel()
+fun DashboardScreen(
+    padding: PaddingValues,
+    navController: NavController,
+    viewModel: SandevistanViewModel
+) {
     val telemetry by viewModel.telemetry.collectAsStateWithLifecycle()
     val entries by viewModel.activityEntries.collectAsStateWithLifecycle()
 
