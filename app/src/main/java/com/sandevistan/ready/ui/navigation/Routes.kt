@@ -1,5 +1,7 @@
 package com.sandevistan.ready.ui.navigation
 
+import androidx.navigation.NavController
+
 sealed class SandevistanRoute(val route: String) {
     data object Dashboard : SandevistanRoute("dashboard")
     data object Modules : SandevistanRoute("modules")
@@ -18,3 +20,11 @@ val bottomBarRoutes: Set<String> = setOf(
     SandevistanRoute.Activity.route,
     SandevistanRoute.Settings.route
 )
+
+fun NavController.navigateToTab(route: String) {
+    navigate(route) {
+        popUpTo(SandevistanRoute.Dashboard.route) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
