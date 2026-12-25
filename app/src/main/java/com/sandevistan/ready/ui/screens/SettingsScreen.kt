@@ -12,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sandevistan.ready.core.model.OperatingMode
 import com.sandevistan.ready.core.model.RootStatus
 import com.sandevistan.ready.ui.components.SectionDivider
@@ -26,9 +25,9 @@ import com.sandevistan.ready.ui.viewmodel.SandevistanViewModel
 @Composable
 fun SettingsScreen(
     padding: PaddingValues,
+    viewModel: SandevistanViewModel,
     onBackToDashboard: () -> Unit
 ) {
-    val viewModel: SandevistanViewModel = viewModel()
     val telemetry by viewModel.telemetry.collectAsStateWithLifecycle()
 
     Column(
