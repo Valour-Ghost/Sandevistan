@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.sp
 import com.sandevistan.ready.core.model.RootStatus
 import com.sandevistan.ready.core.registry.ModuleRegistry
 import com.sandevistan.ready.ui.components.CapabilityListItem
@@ -36,7 +37,7 @@ fun ModuleScreen(
             .padding(horizontal = SandDimens.screenHorizontal, vertical = SandDimens.screenHorizontal)
     ) {
         if (module == null) {
-            TerminalText(text = "MODULE NOT FOUND", color = SandColors.TextPrimary, fontSize = 22.spValue, bold = true)
+            TerminalText(text = "MODULE NOT FOUND", color = SandColors.TextPrimary, fontSize = 22.sp, bold = true)
             SectionDivider()
             TerminalSectionCard(
                 title = "UNKNOWN MODULE",
@@ -44,29 +45,29 @@ fun ModuleScreen(
                     TerminalText(
                         text = "No module matches that identifier.",
                         color = SandColors.TextMuted,
-                        fontSize = 13.spValue
+                        fontSize = 13.sp
                     )
                 }
             )
             SectionDivider()
             TerminalButton(label = "Back", onClick = onBack, modifier = Modifier.fillMaxWidth())
         } else {
-            TerminalText(text = module.name.uppercase(), color = SandColors.TextPrimary, fontSize = 22.spValue, bold = true)
-            TerminalText(text = module.codeName, color = SandColors.TextMuted, fontSize = 13.spValue)
-            TerminalText(text = module.category, color = SandColors.TextMuted, fontSize = 12.spValue)
+            TerminalText(text = module.name.uppercase(), color = SandColors.TextPrimary, fontSize = 22.sp, bold = true)
+            TerminalText(text = module.codeName, color = SandColors.TextMuted, fontSize = 13.sp)
+            TerminalText(text = module.category, color = SandColors.TextMuted, fontSize = 12.sp)
             SectionDivider()
             TerminalSectionCard(
                 title = "DESCRIPTION",
                 content = {
-                    TerminalText(text = module.description, color = SandColors.TextPrimary, fontSize = 13.spValue)
+                    TerminalText(text = module.description, color = SandColors.TextPrimary, fontSize = 13.sp)
                 }
             )
             SectionDivider()
             TerminalSectionCard(
                 title = "OPERATING MODE",
                 content = {
-                    TerminalText(text = "Default: ${module.defaultMode.label}", color = SandColors.TextMuted, fontSize = 13.spValue)
-                    TerminalText(text = "Root: ${RootStatus.NOT_ENABLED.display}", color = SandColors.TextMuted, fontSize = 13.spValue)
+                    TerminalText(text = "Default: ${module.defaultMode.label}", color = SandColors.TextMuted, fontSize = 13.sp)
+                    TerminalText(text = "Root: ${RootStatus.NOT_ENABLED.display}", color = SandColors.TextMuted, fontSize = 13.sp)
                 }
             )
             SectionDivider()
@@ -74,7 +75,7 @@ fun ModuleScreen(
                 title = "CAPABILITIES",
                 content = {
                     if (module.capabilities.isEmpty()) {
-                        TerminalText(text = "No capabilities declared.", color = SandColors.TextMuted, fontSize = 13.spValue)
+                        TerminalText(text = "No capabilities declared.", color = SandColors.TextMuted, fontSize = 13.sp)
                     } else {
                         module.capabilities.forEach { cap ->
                             CapabilityListItem(
@@ -93,7 +94,7 @@ fun ModuleScreen(
                     TerminalText(
                         text = "No fabricated results will be displayed.",
                         color = SandColors.TextMuted,
-                        fontSize = 12.spValue,
+                        fontSize = 12.sp,
                         modifier = Modifier.padding(top = SandSpacing.sm)
                     )
                 }
