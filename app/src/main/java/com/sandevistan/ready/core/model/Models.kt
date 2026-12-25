@@ -1,5 +1,7 @@
 package com.sandevistan.ready.core.model
 
+import androidx.compose.runtime.Immutable
+
 enum class OperatingMode(val label: String, val description: String) {
     NON_ROOT(
         label = "NON-ROOT",
@@ -27,6 +29,7 @@ enum class ImplementationStatus(val badge: String) {
     NOT_AVAILABLE("NOT AVAILABLE")
 }
 
+@Immutable
 data class Capability(
     val id: String,
     val name: String,
@@ -35,6 +38,7 @@ data class Capability(
     val description: String
 )
 
+@Immutable
 data class ModuleDescriptor(
     val id: String,
     val index: Int,
@@ -47,6 +51,7 @@ data class ModuleDescriptor(
     val status: ImplementationStatus = ImplementationStatus.NOT_IMPLEMENTED
 )
 
+@Immutable
 data class DeviceTelemetry(
     val manufacturer: String,
     val model: String,
@@ -63,6 +68,7 @@ data class DeviceTelemetry(
     val availableMemoryBytes: Long = 0L
 )
 
+@Immutable
 data class ActivityEntry(
     val id: String,
     val timestamp: Long,
