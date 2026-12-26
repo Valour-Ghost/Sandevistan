@@ -1,27 +1,34 @@
 package com.sandevistan.ready.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,8 +49,8 @@ fun TerminalSectionCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(padding)
-            .padding(vertical = SandSpacing.sm),
-        shape = MaterialTheme.shapes.small,
+            .padding(vertical = SandSpacing.xs),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = SandColors.Surface),
         border = BorderStroke(SandDimens.border, SandColors.BorderStrong)
     ) {
@@ -88,6 +95,8 @@ fun TerminalButton(
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = SandDimens.touchTarget),
+        shape = MaterialTheme.shapes.large,
+        contentPadding = PaddingValues(horizontal = SandSpacing.lg, vertical = 0.dp),
         border = BorderStroke(SandDimens.border, SandColors.BorderStrong),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = SandColors.SurfaceElevated,
@@ -96,7 +105,11 @@ fun TerminalButton(
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelLarge
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
         )
     }
 }
@@ -109,13 +122,15 @@ fun StatusBadge(
     Surface(
         modifier = modifier,
         color = SandColors.SurfacePressed,
-        shape = MaterialTheme.shapes.extraSmall,
+        shape = RoundedCornerShape(50),
         border = BorderStroke(SandDimens.border, SandColors.BorderStrong)
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
             color = SandColors.TextSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = SandSpacing.sm, vertical = SandSpacing.xs)
         )
     }
@@ -131,7 +146,7 @@ fun ModuleCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = MaterialTheme.shapes.small,
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(containerColor = SandColors.Surface),
         border = BorderStroke(SandDimens.border, SandColors.BorderStrong)
     ) {
@@ -161,9 +176,9 @@ fun ModuleCard(
                 )
             }
             TerminalText(
-                text = ">",
+                text = "›",
                 color = SandColors.TextMuted,
-                fontSize = 18.sp,
+                fontSize = 22.sp,
                 modifier = Modifier.align(Alignment.CenterVertically)
             )
         }
@@ -198,11 +213,12 @@ fun CapabilityListItem(
 
 @Composable
 fun SectionDivider(modifier: Modifier = Modifier) {
-    Surface(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = SandSpacing.sm)
-            .heightIn(min = 1.dp, max = 1.dp),
-        color = SandColors.Border
-    ) {}
+            .height(1.dp)
+            .clip(RoundedCornerShape(50))
+            .background(SandColors.Border)
+    )
 }
