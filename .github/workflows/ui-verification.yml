@@ -1,0 +1,49 @@
+name: Sandevistan UI Verification
+
+on:
+  push:
+    branches: [ redesign/premium-charcoal-ui ]
+    paths:
+      - 'app/src/main/java/com/sandevistan/ready/ui/**'
+      - 'app/src/main/java/com/sandevistan/ready/MainActivity.kt'
+      - '.github/workflows/ui-verification.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout redesign branch
+        uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('gradle.properties', 'build.gradle.kts', 'app/build.gradle.kts', 'settings.gradle.kts') }}
+          restore-keys: gradle-${{ runner.os }}-
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+      - name: Remove local aapt2 override
+        run: sed -i '/android.aapt2FromMavenOverride/d' gradle.properties
+      - name: Run Android unit tests
+        run: ./gradlew :app:testDebugUnitTest
+      - name: Assemble debug APK
+        run: ./gradlew :app:assembleDebug
+      - name: Verify APK exists
+        run: test -f app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload verification APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SANDEVISTAN-UI-VERIFICATION-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 7
