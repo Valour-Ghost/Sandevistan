@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -99,7 +100,7 @@ fun ScreenHeader(
                 )
             }
             TerminalText(
-                text = "SDV / 01",
+                text = "SDV",
                 color = SandColors.TextMuted,
                 fontSize = 11.sp,
                 monospace = true,
@@ -164,8 +165,10 @@ fun OpsSection(
                     color = SandColors.TextSecondary,
                     fontSize = 11.sp,
                     monospace = true,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 2,
+                    textAlign = TextAlign.End,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 120.dp)
                 )
             }
         }
@@ -626,11 +629,12 @@ fun CapabilityListItem(
 
 @Composable
 fun formatActivityTimestamp(timestamp: Long): String = remember(timestamp) {
-    SimpleDateFormat("dd MMM yyyy / HH:mm:ss", Locale.getDefault()).format(Date(timestamp))
+    SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date(timestamp))
 }
 
 @Composable
 fun ActivityEntryRow(
+    index: Int,
     timestamp: Long,
     source: String,
     status: String,
@@ -656,11 +660,11 @@ fun ActivityEntryRow(
                 verticalArrangement = Arrangement.Center
             ) {
                 TerminalText(
-                    text = formatActivityTimestamp(timestamp).take(6),
-                    color = SandColors.TextSecondary,
+                    text = (index + 1).toString().padStart(2, '0'),
+                    color = SandColors.TextPrimary,
                     fontSize = 11.sp,
                     monospace = true,
-                    maxLines = 3
+                    maxLines = 1
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
