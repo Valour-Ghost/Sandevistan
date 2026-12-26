@@ -3,7 +3,6 @@ package com.sandevistan.ready.ui.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 
 @Composable
 fun SandevistanTerminalTheme(content: @Composable () -> Unit) {
@@ -19,6 +18,7 @@ fun SandevistanTerminalTheme(content: @Composable () -> Unit) {
             onSurface = SandColors.TextPrimary,
             surfaceVariant = SandColors.SurfaceElevated,
             onSurfaceVariant = SandColors.TextSecondary,
+            surfaceContainer = SandColors.SurfaceElevated,
             outline = SandColors.Border,
             outlineVariant = SandColors.BorderStrong,
             error = SandColors.DangerText,
