@@ -89,6 +89,7 @@ fun ActivityScreen(
         } else {
             items(entries, key = { it.id }) { entry ->
                 ActivityEntryRow(
+                    timestamp = entry.timestamp,
                     source = entry.source,
                     status = entry.status,
                     action = entry.action,
