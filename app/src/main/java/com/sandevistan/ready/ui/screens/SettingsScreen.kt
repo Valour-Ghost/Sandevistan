@@ -53,7 +53,7 @@ fun SettingsScreen(
                 content = {
                     KeyValueRow(label = "Name", value = "SANDEVISTAN")
                     KeyValueRow(label = "Package", value = "com.sandevistan.ready")
-                    KeyValueRow(label = "Version", value = "1.0.0 (build 1)")
+                    KeyValueRow(label = "Version", value = "1.0.1 (build 2)")
                     KeyValueRow(label = "Language", value = "Kotlin")
                     KeyValueRow(label = "UI", value = "Jetpack Compose")
                 }
@@ -132,8 +132,8 @@ fun SettingsScreen(
             TerminalSectionCard(
                 title = "VERSION INFORMATION",
                 content = {
-                    KeyValueRow(label = "App version", value = "1.0.0")
-                    KeyValueRow(label = "Version code", value = "1")
+                    KeyValueRow(label = "App version", value = "1.0.1")
+                    KeyValueRow(label = "Version code", value = "2")
                     KeyValueRow(label = "Milestone", value = "1 - Dashboard & Navigation", monospaceValue = false)
                     KeyValueRow(label = "Min SDK", value = "26 (Android 8.0)")
                     KeyValueRow(label = "Target SDK", value = "35 (Android 15)")
