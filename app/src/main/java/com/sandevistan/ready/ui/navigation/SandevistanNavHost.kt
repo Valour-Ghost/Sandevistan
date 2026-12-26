@@ -76,6 +76,7 @@ fun SandevistanNavHost() {
                 ModuleScreen(
                     id = id,
                     padding = padding,
+                    viewModel = viewModel,
                     onBack = { navController.popBackStack() }
                 )
             }
