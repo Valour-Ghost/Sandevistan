@@ -7,9 +7,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -22,6 +24,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,10 +40,13 @@ import com.sandevistan.ready.core.model.ModuleDescriptor
 import com.sandevistan.ready.ui.theme.SandColors
 import com.sandevistan.ready.ui.theme.SandDimens
 import com.sandevistan.ready.ui.theme.SandSpacing
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 enum class StatusTone { Neutral, Warning, Danger }
 
-/** A consistent editorial masthead for every destination. */
+/** Distinctive brand masthead: a framed monogram, not a generic dashboard hero. */
 @Composable
 fun ScreenHeader(
     title: String,
@@ -51,37 +57,63 @@ fun ScreenHeader(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = SandSpacing.sm, bottom = SandSpacing.xl)
+            .padding(top = SandSpacing.sm, bottom = SandSpacing.lg)
     ) {
-        if (kicker != null) {
-            TerminalText(
-                text = kicker,
-                color = SandColors.TextSecondary,
-                fontSize = 11.sp,
-                monospace = true,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(Modifier.height(SandSpacing.md))
-        }
         Row(
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(SandSpacing.md)
         ) {
             Box(
-                Modifier
-                    .width(3.dp)
-                    .height(34.dp)
-                    .background(SandColors.TextPrimary)
-            )
-            Text(
-                text = title,
-                style = MaterialTheme.typography.displaySmall,
-                color = SandColors.TextPrimary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                modifier = Modifier
+                    .size(44.dp)
+                    .border(1.dp, SandColors.TextPrimary, MaterialTheme.shapes.extraSmall)
+                    .padding(4.dp)
+                    .border(1.dp, SandColors.BorderStrong, MaterialTheme.shapes.extraSmall),
+                contentAlignment = Alignment.Center
+            ) {
+                TerminalText(
+                    text = "S",
+                    color = SandColors.TextPrimary,
+                    fontSize = 23.sp,
+                    monospace = true,
+                    bold = true,
+                    maxLines = 1
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                TerminalText(
+                    text = kicker ?: "SECURITY OPERATIONS",
+                    color = SandColors.TextSecondary,
+                    fontSize = 10.sp,
+                    monospace = true,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Box(
+                    Modifier
+                        .padding(top = 8.dp)
+                        .width(32.dp)
+                        .height(2.dp)
+                        .background(SandColors.TextPrimary)
+                )
+            }
+            TerminalText(
+                text = "SDV / 01",
+                color = SandColors.TextMuted,
+                fontSize = 10.sp,
+                monospace = true,
+                maxLines = 1
             )
         }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.displaySmall,
+            color = SandColors.TextPrimary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = SandSpacing.lg)
+        )
         if (subtitle != null) {
             Text(
                 text = subtitle,
@@ -89,13 +121,13 @@ fun ScreenHeader(
                 color = SandColors.TextSecondary,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 15.dp, top = SandSpacing.sm)
+                modifier = Modifier.padding(top = SandSpacing.xs)
             )
         }
     }
 }
 
-/** Flat, bordered section: structure without a stack of decorative cards. */
+/** Bordered panel with a label strip that touches the outer frame. */
 @Composable
 fun OpsSection(
     title: String,
@@ -103,11 +135,17 @@ fun OpsSection(
     trailing: String? = null,
     content: @Composable () -> Unit
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(SandColors.Surface, MaterialTheme.shapes.small)
+            .border(1.dp, SandColors.BorderStrong, MaterialTheme.shapes.small)
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = SandSpacing.md),
+                .background(SandColors.SurfaceElevated)
+                .padding(horizontal = 14.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(SandSpacing.sm)
         ) {
@@ -123,16 +161,68 @@ fun OpsSection(
             if (trailing != null) {
                 TerminalText(
                     text = trailing,
-                    color = SandColors.TextMuted,
-                    fontSize = 10.sp,
+                    color = SandColors.TextSecondary,
+                    fontSize = 9.sp,
                     monospace = true,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
         }
-        SectionDivider(modifier = Modifier.padding(bottom = SandSpacing.xs))
-        content()
+        SectionDivider()
+        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
+            content()
+        }
+    }
+}
+
+/** Three-cell live operational readout with hard separators. */
+@Composable
+fun OperationStatusStrip(
+    mode: String,
+    root: String,
+    modules: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .background(SandColors.Surface, MaterialTheme.shapes.extraSmall)
+            .border(1.dp, SandColors.BorderStrong, MaterialTheme.shapes.extraSmall)
+    ) {
+        OperationStatusCell(label = "MODE", value = mode, modifier = Modifier.weight(1.2f))
+        Box(Modifier.width(1.dp).fillMaxHeight().background(SandColors.BorderStrong))
+        OperationStatusCell(label = "ROOT", value = root, modifier = Modifier.weight(1.4f))
+        Box(Modifier.width(1.dp).fillMaxHeight().background(SandColors.BorderStrong))
+        OperationStatusCell(label = "MODULES", value = modules, modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun OperationStatusCell(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.padding(horizontal = 10.dp, vertical = 12.dp)) {
+        TerminalText(
+            text = label,
+            color = SandColors.TextMuted,
+            fontSize = 9.sp,
+            monospace = true,
+            maxLines = 1
+        )
+        TerminalText(
+            text = value,
+            color = SandColors.TextPrimary,
+            fontSize = 12.sp,
+            monospace = true,
+            bold = true,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 5.dp)
+        )
     }
 }
 
@@ -149,7 +239,7 @@ fun TerminalSectionCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(padding),
-        shape = MaterialTheme.shapes.medium,
+        shape = MaterialTheme.shapes.small,
         color = SandColors.Surface,
         border = BorderStroke(SandDimens.border, SandColors.BorderStrong)
     ) {
@@ -178,7 +268,6 @@ fun TerminalSectionCard(
     }
 }
 
-/** Sans-serif interface copy; monospace only for technical identifiers and values. */
 @Composable
 fun TerminalText(
     text: String,
@@ -203,7 +292,7 @@ fun TerminalText(
     )
 }
 
-/** Live system facts use aligned rows rather than small, low-contrast card copy. */
+/** Technical facts with a stable label rail and readable live values. */
 @Composable
 fun KeyValueRow(
     label: String,
@@ -216,14 +305,22 @@ fun KeyValueRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 10.dp),
+                .height(IntrinsicSize.Min)
+                .padding(vertical = 9.dp),
             verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(SandSpacing.md)
         ) {
+            Box(
+                Modifier
+                    .width(2.dp)
+                    .fillMaxHeight()
+                    .background(SandColors.BorderStrong)
+            )
             TerminalText(
                 text = label,
                 color = SandColors.TextMuted,
-                fontSize = 12.sp,
+                fontSize = 11.sp,
+                monospace = true,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(0.38f)
@@ -239,12 +336,11 @@ fun KeyValueRow(
             )
         }
         if (showDivider) {
-            Box(Modifier.fillMaxWidth().height(1.dp).background(SandColors.Border))
+            SectionDivider()
         }
     }
 }
 
-/** Compact live metric with a real border and an unambiguous value hierarchy. */
 @Composable
 fun CommandMetric(
     label: String,
@@ -254,14 +350,14 @@ fun CommandMetric(
 ) {
     Column(
         modifier = modifier
-            .background(SandColors.Surface)
-            .border(SandDimens.border, SandColors.BorderStrong, MaterialTheme.shapes.medium)
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .background(SandColors.SurfaceElevated)
+            .border(SandDimens.border, SandColors.Border, MaterialTheme.shapes.extraSmall)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
         TerminalText(
             text = label,
             color = SandColors.TextMuted,
-            fontSize = 10.sp,
+            fontSize = 9.sp,
             monospace = true,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -273,12 +369,12 @@ fun CommandMetric(
             bold = true,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 6.dp)
+            modifier = Modifier.padding(top = 4.dp)
         )
         TerminalText(
             text = detail,
             color = SandColors.TextSecondary,
-            fontSize = 10.sp,
+            fontSize = 9.sp,
             monospace = true,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -372,44 +468,70 @@ fun ModuleCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = MaterialTheme.shapes.medium,
+        shape = MaterialTheme.shapes.small,
         color = SandColors.Surface,
         border = BorderStroke(SandDimens.border, SandColors.BorderStrong)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+                .height(IntrinsicSize.Min)
         ) {
-            Box(
+            Column(
                 modifier = Modifier
-                    .size(38.dp)
-                    .border(SandDimens.border, SandColors.Border, MaterialTheme.shapes.small),
-                contentAlignment = Alignment.Center
+                    .width(42.dp)
+                    .fillMaxHeight()
+                    .background(SandColors.SurfaceElevated)
+                    .padding(top = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 TerminalText(
                     text = descriptor.index.toString().padStart(2, '0'),
                     color = SandColors.TextPrimary,
-                    fontSize = 13.sp,
+                    fontSize = 12.sp,
                     monospace = true,
                     maxLines = 1
                 )
             }
-            Column(modifier = Modifier.weight(1f)) {
+            Box(Modifier.width(1.dp).fillMaxHeight().background(SandColors.BorderStrong))
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 14.dp, vertical = 16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    TerminalText(
+                        text = descriptor.name,
+                        color = SandColors.TextPrimary,
+                        fontSize = 16.sp,
+                        bold = true,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TerminalText(
+                        text = "→",
+                        color = SandColors.TextPrimary,
+                        fontSize = 19.sp,
+                        maxLines = 1
+                    )
+                }
                 TerminalText(
-                    text = descriptor.name,
-                    color = SandColors.TextPrimary,
-                    fontSize = 16.sp,
-                    bold = true,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    text = descriptor.codeName,
+                    color = SandColors.TextSecondary,
+                    fontSize = 10.sp,
+                    monospace = true,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 5.dp)
                 )
                 TerminalText(
-                    text = "${descriptor.codeName}  /  ${descriptor.category}",
+                    text = descriptor.category,
                     color = SandColors.TextMuted,
-                    fontSize = 11.sp,
+                    fontSize = 9.sp,
                     monospace = true,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -421,97 +543,172 @@ fun ModuleCard(
                     modifier = Modifier.padding(top = 10.dp)
                 )
             }
-            TerminalText(
-                text = "→",
-                color = SandColors.TextPrimary,
-                fontSize = 22.sp,
-                maxLines = 1,
-                modifier = Modifier.align(Alignment.CenterVertically)
-            )
         }
     }
 }
 
+/** Complete sequential capability row: identifier, description, mode and permissions. */
 @Composable
 fun CapabilityListItem(
     capability: Capability,
+    index: Int = 0,
     modifier: Modifier = Modifier,
     showDivider: Boolean = false
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .padding(vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(SandSpacing.md)
+                .width(30.dp)
+                .fillMaxHeight(),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            TerminalText(
+                text = (index + 1).toString().padStart(2, '0'),
+                color = SandColors.TextPrimary,
+                fontSize = 11.sp,
+                monospace = true,
+                maxLines = 1
+            )
+            Box(
+                Modifier
+                    .padding(top = 8.dp)
+                    .width(1.dp)
+                    .fillMaxHeight()
+                    .background(SandColors.BorderStrong)
+            )
+        }
+        Column(modifier = Modifier.weight(1f)) {
             TerminalText(
                 text = capability.name,
                 color = SandColors.TextPrimary,
-                fontSize = 14.sp,
+                fontSize = 15.sp,
+                bold = true,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            TerminalText(
+                text = capability.id,
+                color = SandColors.TextMuted,
+                fontSize = 10.sp,
+                monospace = true,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.padding(top = 4.dp)
             )
-            StatusBadge(text = capability.requiredMode.label)
+            TerminalText(
+                text = capability.description,
+                color = SandColors.TextSecondary,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+            KeyValueRow(
+                label = "Required mode",
+                value = capability.requiredMode.label,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            KeyValueRow(
+                label = "Permissions",
+                value = capability.requiredPermissions.joinToString("\n").ifEmpty { "None declared" }
+            )
         }
-        if (showDivider) {
-            Box(Modifier.fillMaxWidth().height(1.dp).background(SandColors.Border))
-        }
+    }
+    if (showDivider) {
+        SectionDivider()
     }
 }
 
-/** Log content is separated by rules, not a card for every event. */
+@Composable
+fun formatActivityTimestamp(timestamp: Long): String = remember(timestamp) {
+    SimpleDateFormat("yyyy-MM-dd  HH:mm:ss", Locale.getDefault()).format(Date(timestamp))
+}
+
 @Composable
 fun ActivityEntryRow(
+    timestamp: Long,
     source: String,
     status: String,
     action: String,
     details: String,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 14.dp)
-    ) {
+    Column(modifier = modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(SandSpacing.sm),
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+                .padding(vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            TerminalText(
-                text = source,
-                color = SandColors.TextSecondary,
-                fontSize = 11.sp,
-                monospace = true,
-                bold = true,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            StatusBadge(text = status)
+            Column(
+                modifier = Modifier
+                    .width(32.dp)
+                    .fillMaxHeight()
+                    .background(SandColors.SurfaceElevated)
+                    .padding(vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                TerminalText(
+                    text = formatActivityTimestamp(timestamp).take(10).replace("-", "\n"),
+                    color = SandColors.TextSecondary,
+                    fontSize = 8.sp,
+                    monospace = true,
+                    maxLines = 3
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TerminalText(
+                        text = source,
+                        color = SandColors.TextSecondary,
+                        fontSize = 10.sp,
+                        monospace = true,
+                        bold = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    StatusBadge(text = status)
+                }
+                TerminalText(
+                    text = action,
+                    color = SandColors.TextPrimary,
+                    fontSize = 15.sp,
+                    bold = true,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+                TerminalText(
+                    text = formatActivityTimestamp(timestamp),
+                    color = SandColors.TextMuted,
+                    fontSize = 10.sp,
+                    monospace = true,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 5.dp)
+                )
+                TerminalText(
+                    text = details,
+                    color = SandColors.TextSecondary,
+                    fontSize = 13.sp,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 5.dp)
+                )
+            }
         }
-        TerminalText(
-            text = action,
-            color = SandColors.TextPrimary,
-            fontSize = 15.sp,
-            bold = true,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 10.dp)
-        )
-        TerminalText(
-            text = details,
-            color = SandColors.TextSecondary,
-            fontSize = 13.sp,
-            maxLines = 4,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = 4.dp)
-        )
-        SectionDivider(modifier = Modifier.padding(top = 14.dp))
+        SectionDivider()
     }
 }
 
