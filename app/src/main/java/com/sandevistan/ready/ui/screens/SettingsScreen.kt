@@ -1,10 +1,8 @@
 package com.sandevistan.ready.ui.screens
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,6 +11,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sandevistan.ready.core.model.OperatingMode
 import com.sandevistan.ready.core.model.RootStatus
+import com.sandevistan.ready.ui.components.KeyValueRow
+import com.sandevistan.ready.ui.components.ScreenHeader
 import com.sandevistan.ready.ui.components.SectionDivider
 import com.sandevistan.ready.ui.components.TerminalButton
 import com.sandevistan.ready.ui.components.TerminalSectionCard
@@ -39,26 +39,22 @@ fun SettingsScreen(
         )
     ) {
         item {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                TerminalText(text = "SETTINGS", color = SandColors.TextPrimary, fontSize = 22.sp, bold = true)
-                TerminalText(
-                    text = "Application configuration and device information.",
-                    color = SandColors.TextMuted,
-                    fontSize = 13.sp
-                )
-                SectionDivider()
-            }
+            ScreenHeader(
+                title = "SETTINGS",
+                subtitle = "Application configuration and device information."
+            )
+            SectionDivider()
         }
 
         item {
             TerminalSectionCard(
                 title = "APPLICATION INFORMATION",
                 content = {
-                    TerminalText(text = "Name: SANDEVISTAN", color = SandColors.TextPrimary, fontSize = 13.sp)
-                    TerminalText(text = "Package: com.sandevistan.ready", color = SandColors.TextPrimary, fontSize = 13.sp)
-                    TerminalText(text = "Version: 1.0.0 (build 1)", color = SandColors.TextPrimary, fontSize = 13.sp)
-                    TerminalText(text = "Language: Kotlin", color = SandColors.TextPrimary, fontSize = 13.sp)
-                    TerminalText(text = "UI: Jetpack Compose", color = SandColors.TextPrimary, fontSize = 13.sp)
+                    KeyValueRow(label = "Name", value = "SANDEVISTAN")
+                    KeyValueRow(label = "Package", value = "com.sandevistan.ready")
+                    KeyValueRow(label = "Version", value = "1.0.0 (build 1)")
+                    KeyValueRow(label = "Language", value = "Kotlin")
+                    KeyValueRow(label = "UI", value = "Jetpack Compose")
                 }
             )
         }
@@ -67,14 +63,17 @@ fun SettingsScreen(
             TerminalSectionCard(
                 title = "DEVICE INFORMATION",
                 content = {
-                    TerminalText(text = "Android: ${telemetry.androidVersion} (API ${telemetry.apiLevel})", color = SandColors.TextPrimary, fontSize = 13.sp)
-                    TerminalText(text = "Manufacturer: ${telemetry.manufacturer}", color = SandColors.TextPrimary, fontSize = 13.sp)
-                    TerminalText(text = "Model: ${telemetry.model}", color = SandColors.TextPrimary, fontSize = 13.sp)
-                    TerminalText(text = "Device: ${telemetry.device}", color = SandColors.TextPrimary, fontSize = 13.sp)
-                    TerminalText(text = "Board: ${telemetry.board}", color = SandColors.TextPrimary, fontSize = 13.sp)
-                    TerminalText(text = "Hardware: ${telemetry.hardware}", color = SandColors.TextPrimary, fontSize = 13.sp)
-                    TerminalText(text = "Security Patch: ${telemetry.securityPatch}", color = SandColors.TextPrimary, fontSize = 13.sp)
-                    TerminalText(text = "ABIs: ${telemetry.supportedAbis.joinToString(", ")}", color = SandColors.TextPrimary, fontSize = 13.sp)
+                    KeyValueRow(
+                        label = "Android",
+                        value = "${telemetry.androidVersion} (API ${telemetry.apiLevel})"
+                    )
+                    KeyValueRow(label = "Manufacturer", value = telemetry.manufacturer)
+                    KeyValueRow(label = "Model", value = telemetry.model)
+                    KeyValueRow(label = "Device", value = telemetry.device)
+                    KeyValueRow(label = "Board", value = telemetry.board)
+                    KeyValueRow(label = "Hardware", value = telemetry.hardware)
+                    KeyValueRow(label = "Security patch", value = telemetry.securityPatch)
+                    KeyValueRow(label = "ABIs", value = telemetry.supportedAbis.joinToString(", "))
                 }
             )
         }
@@ -83,12 +82,28 @@ fun SettingsScreen(
             TerminalSectionCard(
                 title = "OPERATING MODE INFORMATION",
                 content = {
-                    TerminalText(text = "Default Mode: ${OperatingMode.NON_ROOT.label}", color = SandColors.TextPrimary, fontSize = 13.sp)
-                    TerminalText(text = "Description: ${OperatingMode.NON_ROOT.description}", color = SandColors.TextMuted, fontSize = 12.sp)
-                    TerminalText(text = "Root Mode: ${RootStatus.NOT_ENABLED.display}", color = SandColors.TextMuted, fontSize = 13.sp)
-                    TerminalText(text = "Root Detail: ${RootStatus.NOT_ENABLED.detail}", color = SandColors.TextMuted, fontSize = 12.sp)
-                    TerminalText(text = "Privileged commands: None requested", color = SandColors.TextMuted, fontSize = 12.sp)
-                    TerminalText(text = "Core functionality does not depend on root.", color = SandColors.TextMuted, fontSize = 12.sp)
+                    KeyValueRow(label = "Default mode", value = OperatingMode.NON_ROOT.label)
+                    TerminalText(
+                        text = OperatingMode.NON_ROOT.description,
+                        color = SandColors.TextMuted,
+                        fontSize = 12.sp
+                    )
+                    KeyValueRow(label = "Root mode", value = RootStatus.NOT_ENABLED.display)
+                    TerminalText(
+                        text = RootStatus.NOT_ENABLED.detail,
+                        color = SandColors.TextMuted,
+                        fontSize = 12.sp
+                    )
+                    TerminalText(
+                        text = "Privileged commands: None requested",
+                        color = SandColors.TextMuted,
+                        fontSize = 12.sp
+                    )
+                    TerminalText(
+                        text = "Core functionality does not depend on root.",
+                        color = SandColors.TextMuted,
+                        fontSize = 12.sp
+                    )
                 }
             )
         }
@@ -97,13 +112,17 @@ fun SettingsScreen(
             TerminalSectionCard(
                 title = "THEME INFORMATION",
                 content = {
-                    TerminalText(text = "Theme: Monochrome Terminal", color = SandColors.TextPrimary, fontSize = 13.sp)
-                    TerminalText(text = "Background: Deep black (#000000)", color = SandColors.TextMuted, fontSize = 12.sp)
-                    TerminalText(text = "Primary Text: White (#FFFFFF)", color = SandColors.TextMuted, fontSize = 12.sp)
-                    TerminalText(text = "Secondary Text: Neutral grey (#A8A8A8)", color = SandColors.TextMuted, fontSize = 12.sp)
-                    TerminalText(text = "Borders: Monochrome (#333333)", color = SandColors.TextMuted, fontSize = 12.sp)
-                    TerminalText(text = "Typography: Monospaced for terminal elements", color = SandColors.TextMuted, fontSize = 12.sp)
-                    TerminalText(text = "No colored glow or accent colors.", color = SandColors.TextMuted, fontSize = 12.sp)
+                    KeyValueRow(label = "Theme", value = "Monochrome Terminal", monospaceValue = false)
+                    KeyValueRow(label = "Background", value = "#050505")
+                    KeyValueRow(label = "Surface", value = "#0D0F11")
+                    KeyValueRow(label = "Primary text", value = "#F2F4F5")
+                    KeyValueRow(label = "Secondary text", value = "#A5ADB4")
+                    KeyValueRow(label = "Borders", value = "#262B30")
+                    TerminalText(
+                        text = "Monochrome palette with no coloured glow or neon accents.",
+                        color = SandColors.TextMuted,
+                        fontSize = 12.sp
+                    )
                 }
             )
         }
@@ -112,17 +131,16 @@ fun SettingsScreen(
             TerminalSectionCard(
                 title = "VERSION INFORMATION",
                 content = {
-                    TerminalText(text = "App Version: 1.0.0", color = SandColors.TextPrimary, fontSize = 13.sp)
-                    TerminalText(text = "Version Code: 1", color = SandColors.TextPrimary, fontSize = 13.sp)
-                    TerminalText(text = "Milestone: 1 - Dashboard & Navigation", color = SandColors.TextPrimary, fontSize = 13.sp)
-                    TerminalText(text = "Min SDK: 26 (Android 8.0)", color = SandColors.TextPrimary, fontSize = 13.sp)
-                    TerminalText(text = "Target SDK: 35 (Android 15)", color = SandColors.TextPrimary, fontSize = 13.sp)
+                    KeyValueRow(label = "App version", value = "1.0.0")
+                    KeyValueRow(label = "Version code", value = "1")
+                    KeyValueRow(label = "Milestone", value = "1 - Dashboard & Navigation", monospaceValue = false)
+                    KeyValueRow(label = "Min SDK", value = "26 (Android 8.0)")
+                    KeyValueRow(label = "Target SDK", value = "35 (Android 15)")
                 }
             )
         }
 
         item {
-            SectionDivider()
             TerminalButton(
                 label = "Back to Dashboard",
                 onClick = onBackToDashboard,
