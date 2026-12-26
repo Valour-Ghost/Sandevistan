@@ -29,5 +29,5 @@ object SandColors {
     val DangerText = Color(0xFFE0A0A0)
 
     // Accent bar.
-    val Accent = Color(0x99F2F4F5)
+    val Accent = Color(0xFFF2F4F5)
 }
