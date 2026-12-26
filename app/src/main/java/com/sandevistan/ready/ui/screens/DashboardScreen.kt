@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -18,11 +17,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
-import com.sandevistan.ready.core.model.OperatingMode
 import com.sandevistan.ready.core.registry.ModuleRegistry
 import com.sandevistan.ready.ui.components.CommandMetric
 import com.sandevistan.ready.ui.components.KeyValueRow
 import com.sandevistan.ready.ui.components.OpsSection
+import com.sandevistan.ready.ui.components.OperationStatusStrip
 import com.sandevistan.ready.ui.components.ScreenHeader
 import com.sandevistan.ready.ui.components.SectionDivider
 import com.sandevistan.ready.ui.components.StatusBadge
@@ -44,11 +43,6 @@ fun DashboardScreen(
 ) {
     val telemetry by viewModel.telemetry.collectAsStateWithLifecycle()
     val entries by viewModel.activityEntries.collectAsStateWithLifecycle()
-    val moduleFacts = listOf(
-        "Mode" to OperatingMode.NON_ROOT.label,
-        "Root" to "NOT ENABLED",
-        "Modules" to "${ModuleRegistry.modules.size} registered"
-    )
 
     LazyColumn(
         modifier = Modifier
@@ -70,7 +64,15 @@ fun DashboardScreen(
         }
 
         item {
-            OpsSection(title = "SYSTEM STATE", trailing = "NON-ROOT") {
+            OperationStatusStrip(
+                mode = telemetry.operatingMode.label,
+                root = telemetry.rootStatus.display,
+                modules = ModuleRegistry.modules.size.toString().padStart(2, '0')
+            )
+        }
+
+        item {
+            OpsSection(title = "SYSTEM STATE", trailing = telemetry.operatingMode.label) {
                 Row(
                     modifier = Modifier.padding(top = SandSpacing.md),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -92,12 +94,15 @@ fun DashboardScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = SandSpacing.md)
-                        .background(SandColors.SurfaceElevated, MaterialTheme.shapes.small)
-                        .padding(14.dp)
                 ) {
-                    moduleFacts.forEach { (label, value) ->
-                        KeyValueRow(label = label, value = value)
-                    }
+                    KeyValueRow(label = "Mode", value = telemetry.operatingMode.label, showDivider = true)
+                    KeyValueRow(label = "Root", value = telemetry.rootStatus.display)
+                    TerminalText(
+                        text = telemetry.rootStatus.detail,
+                        color = SandColors.TextSecondary,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(vertical = SandSpacing.sm)
+                    )
                 }
             }
         }
@@ -233,11 +238,11 @@ fun DashboardScreen(
         }
 
         item {
-            OpsSection(title = "OPERATING CONSTRAINTS", trailing = "ENFORCED") {
-                KeyValueRow(label = "Mode", value = OperatingMode.NON_ROOT.label)
-                KeyValueRow(label = "Root", value = "NOT ENABLED")
+            OpsSection(title = "OPERATING CONSTRAINTS", trailing = telemetry.rootStatus.display) {
+                KeyValueRow(label = "Mode", value = telemetry.operatingMode.label)
+                KeyValueRow(label = "Root", value = telemetry.rootStatus.display)
                 TerminalText(
-                    text = "Root access is not verified. Strict non-root enforcement remains active; no privileged commands are requested.",
+                    text = telemetry.rootStatus.detail,
                     color = SandColors.TextSecondary,
                     fontSize = 13.sp,
                     maxLines = 4,
