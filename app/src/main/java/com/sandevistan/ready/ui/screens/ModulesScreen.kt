@@ -67,7 +67,7 @@ fun ModulesScreen(
             TerminalText(
                 text = "MODULE STATUS IS REPORTED BY THE LOCAL REGISTRY.",
                 color = SandColors.TextMuted,
-                fontSize = 10.sp,
+                fontSize = 11.sp,
                 monospace = true,
                 modifier = Modifier
                     .fillMaxWidth()
