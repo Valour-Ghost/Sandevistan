@@ -140,11 +140,12 @@ fun DashboardScreen(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
+                            StatusBadge(
+                                text = module.status.badge,
+                                tone = statusTone(module.status.badge),
+                                modifier = Modifier.padding(top = 6.dp)
+                            )
                         }
-                        StatusBadge(
-                            text = module.status.badge,
-                            tone = statusTone(module.status.badge)
-                        )
                     }
                     SectionDivider()
                 }
