@@ -1,27 +1,22 @@
 package com.sandevistan.ready.ui.screens
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sandevistan.ready.ui.components.ActivityEntryRow
+import com.sandevistan.ready.ui.components.OpsSection
 import com.sandevistan.ready.ui.components.ScreenHeader
-import com.sandevistan.ready.ui.components.SectionDivider
 import com.sandevistan.ready.ui.components.TerminalButton
 import com.sandevistan.ready.ui.components.TerminalSectionCard
 import com.sandevistan.ready.ui.components.TerminalText
@@ -40,99 +35,83 @@ fun ActivityScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
+            .background(SandColors.Background)
             .padding(padding),
         contentPadding = PaddingValues(
             horizontal = SandDimens.screenHorizontal,
             vertical = SandDimens.screenHorizontal
         ),
-        verticalArrangement = Arrangement.spacedBy(SandDimens.cardGap)
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         item {
             ScreenHeader(
                 title = "ACTIVITY",
-                kicker = "${entries.size} ENTRIES",
-                subtitle = "Local activity log and operation history."
+                kicker = "03  /  LOCAL OPERATIONS",
+                subtitle = "A readable record of activity on this device."
             )
-            SectionDivider()
+        }
+
+        item {
+            OpsSection(
+                title = "EVENT TIMELINE",
+                trailing = "${entries.size.toString().padStart(2, '0')} ENTRIES"
+            ) {
+                TerminalText(
+                    text = if (entries.isEmpty()) "WAITING FOR LOCAL EVENTS" else "MOST RECENT ACTIVITY",
+                    color = SandColors.TextSecondary,
+                    fontSize = 11.sp,
+                    monospace = true,
+                    modifier = Modifier.padding(top = SandSpacing.md)
+                )
+            }
         }
 
         if (entries.isEmpty()) {
             item {
                 TerminalSectionCard(
-                    title = "EMPTY STATE",
+                    title = "NO ACTIVITY RECORDED",
+                    accent = true,
                     content = {
                         TerminalText(
-                            text = "No activity has been recorded yet.",
-                            color = SandColors.TextMuted,
-                            fontSize = 14.sp
+                            text = "This device has no recorded operations yet.",
+                            color = SandColors.TextPrimary,
+                            fontSize = 15.sp
                         )
                         TerminalText(
-                            text = "Activity entries will appear here as modules are used.",
-                            color = SandColors.TextMuted,
-                            fontSize = 12.sp,
-                            modifier = Modifier.padding(top = SandSpacing.xs)
+                            text = "Activity entries will appear here as modules are used. This log is local to the application.",
+                            color = SandColors.TextSecondary,
+                            fontSize = 13.sp,
+                            modifier = Modifier.padding(top = SandSpacing.sm)
                         )
                     }
                 )
             }
         } else {
             items(entries, key = { it.id }) { entry ->
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.medium,
-                    colors = CardDefaults.cardColors(containerColor = SandColors.Surface),
-                    border = BorderStroke(SandDimens.border, SandColors.Border)
-                ) {
-                    Column(modifier = Modifier.padding(SandDimens.cardPadding)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(SandSpacing.sm),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            TerminalText(
-                                text = entry.source,
-                                color = SandColors.TextPrimary,
-                                fontSize = 13.sp,
-                                bold = true,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
-                            TerminalText(
-                                text = entry.status,
-                                color = SandColors.TextMuted,
-                                fontSize = 11.sp,
-                                monospace = true,
-                                maxLines = 1
-                            )
-                        }
-                        TerminalText(
-                            text = entry.action,
-                            color = SandColors.TextPrimary,
-                            fontSize = 13.sp,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(top = SandSpacing.xs)
-                        )
-                        TerminalText(
-                            text = entry.details,
-                            color = SandColors.TextMuted,
-                            fontSize = 12.sp,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(top = SandSpacing.xs)
-                        )
-                    }
-                }
+                ActivityEntryRow(
+                    source = entry.source,
+                    status = entry.status,
+                    action = entry.action,
+                    details = entry.details,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
 
         item {
-            TerminalButton(
-                label = "Clear Log",
-                onClick = { viewModel.clearActivity() },
-                modifier = Modifier.fillMaxWidth()
-            )
+            OpsSection(title = "LOG CONTROLS", trailing = "THIS DEVICE") {
+                TerminalText(
+                    text = "Clearing removes the local activity log. It does not change module availability or operating mode.",
+                    color = SandColors.TextSecondary,
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(vertical = SandSpacing.md)
+                )
+                TerminalButton(
+                    label = "Clear local activity log",
+                    onClick = { viewModel.clearActivity() },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
     }
 }
