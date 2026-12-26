@@ -1,15 +1,20 @@
 package com.sandevistan.ready.ui.navigation
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.sandevistan.ready.ui.theme.SandColors
@@ -27,44 +32,50 @@ private val bottomBarItems = listOf(
 fun SandevistanBottomBar(navController: NavController) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-    val visible = remember(currentRoute) { currentRoute in bottomBarRoutes }
-    if (!visible) return
+    if (currentRoute !in bottomBarRoutes) return
 
-    NavigationBar(
+    Surface(
         modifier = Modifier.fillMaxWidth(),
-        containerColor = SandColors.Background,
-        contentColor = SandColors.TextPrimary
+        shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
+        color = SandColors.Surface,
+        border = BorderStroke(1.dp, SandColors.Border)
     ) {
-        bottomBarItems.forEach { item ->
-            val selected = currentRoute == item.route
-            NavigationBarItem(
-                selected = selected,
-                onClick = {
-                    if (!selected) navController.navigateToTab(item.route)
-                },
-                icon = {
-                    Text(
-                        text = if (selected) "●" else "○",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = if (selected) SandColors.TextPrimary else SandColors.TextMuted
+        NavigationBar(
+            containerColor = Color.Transparent,
+            tonalElevation = 0.dp
+        ) {
+            bottomBarItems.forEach { item ->
+                val selected = currentRoute == item.route
+                NavigationBarItem(
+                    selected = selected,
+                    onClick = {
+                        if (!selected) navController.navigateToTab(item.route)
+                    },
+                    icon = {
+                        Text(
+                            text = if (selected) "●" else "○",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = if (selected) SandColors.TextPrimary else SandColors.TextMuted
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = item.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = if (selected) SandColors.TextPrimary else SandColors.TextMuted
+                        )
+                    },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = SandColors.TextPrimary,
+                        selectedTextColor = SandColors.TextPrimary,
+                        unselectedIconColor = SandColors.TextMuted,
+                        unselectedTextColor = SandColors.TextMuted,
+                        indicatorColor = SandColors.SurfacePressed
                     )
-                },
-                label = {
-                    Text(
-                        text = item.label,
-                        style = MaterialTheme.typography.labelSmall,
-                        maxLines = 1,
-                        color = if (selected) SandColors.TextPrimary else SandColors.TextMuted
-                    )
-                },
-                colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = SandColors.TextPrimary,
-                    selectedTextColor = SandColors.TextPrimary,
-                    unselectedIconColor = SandColors.TextMuted,
-                    unselectedTextColor = SandColors.TextMuted,
-                    indicatorColor = SandColors.SurfaceElevated
                 )
-            )
+            }
         }
     }
 }
