@@ -5,14 +5,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.sp
 import com.sandevistan.ready.core.registry.ModuleRegistry
 import com.sandevistan.ready.ui.components.ModuleCard
+import com.sandevistan.ready.ui.components.ScreenHeader
 import com.sandevistan.ready.ui.components.SectionDivider
-import com.sandevistan.ready.ui.components.TerminalText
-import com.sandevistan.ready.ui.theme.SandColors
 import com.sandevistan.ready.ui.theme.SandDimens
 import com.sandevistan.ready.ui.theme.SandSpacing
 
@@ -28,22 +27,21 @@ fun ModulesScreen(
         contentPadding = PaddingValues(
             horizontal = SandDimens.screenHorizontal,
             vertical = SandDimens.screenHorizontal
-        )
+        ),
+        verticalArrangement = Arrangement.spacedBy(SandDimens.cardGap)
     ) {
         item {
-            TerminalText(text = "MODULES", color = SandColors.TextPrimary, fontSize = 22.sp, bold = true)
-            TerminalText(
-                text = "Select a module to open its dedicated screen.",
-                color = SandColors.TextMuted,
-                fontSize = 13.sp
+            ScreenHeader(
+                title = "MODULES",
+                subtitle = "Select a module to open its dedicated screen.",
+                kicker = "${ModuleRegistry.modules.size} REGISTERED"
             )
             SectionDivider()
         }
         items(ModuleRegistry.modules, key = { it.id }) { module ->
             ModuleCard(
                 descriptor = module,
-                onClick = { onModuleClick(module.id) },
-                modifier = Modifier.padding(vertical = SandSpacing.sm)
+                onClick = { onModuleClick(module.id) }
             )
         }
     }
