@@ -1,6 +1,6 @@
 package com.sandevistan.ready.ui.screens
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,11 +12,14 @@ import androidx.compose.ui.unit.sp
 import com.sandevistan.ready.core.model.RootStatus
 import com.sandevistan.ready.core.registry.ModuleRegistry
 import com.sandevistan.ready.ui.components.CapabilityListItem
+import com.sandevistan.ready.ui.components.KeyValueRow
+import com.sandevistan.ready.ui.components.ScreenHeader
 import com.sandevistan.ready.ui.components.SectionDivider
 import com.sandevistan.ready.ui.components.StatusBadge
 import com.sandevistan.ready.ui.components.TerminalButton
 import com.sandevistan.ready.ui.components.TerminalSectionCard
 import com.sandevistan.ready.ui.components.TerminalText
+import com.sandevistan.ready.ui.components.statusTone
 import com.sandevistan.ready.ui.theme.SandColors
 import com.sandevistan.ready.ui.theme.SandDimens
 import com.sandevistan.ready.ui.theme.SandSpacing
@@ -36,19 +39,23 @@ fun ModuleScreen(
         contentPadding = PaddingValues(
             horizontal = SandDimens.screenHorizontal,
             vertical = SandDimens.screenHorizontal
-        )
+        ),
+        verticalArrangement = Arrangement.spacedBy(SandDimens.cardGap)
     ) {
         item {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                if (module == null) {
-                    TerminalText(text = "MODULE NOT FOUND", color = SandColors.TextPrimary, fontSize = 22.sp, bold = true)
-                } else {
-                    TerminalText(text = module.name.uppercase(), color = SandColors.TextPrimary, fontSize = 22.sp, bold = true)
-                    TerminalText(text = module.codeName, color = SandColors.TextMuted, fontSize = 13.sp)
-                    TerminalText(text = module.category, color = SandColors.TextMuted, fontSize = 12.sp)
-                }
-                SectionDivider()
+            if (module == null) {
+                ScreenHeader(
+                    title = "MODULE NOT FOUND",
+                    kicker = id.uppercase()
+                )
+            } else {
+                ScreenHeader(
+                    title = module.name,
+                    kicker = module.codeName,
+                    subtitle = module.category
+                )
             }
+            SectionDivider()
         }
 
         if (module == null) {
@@ -65,15 +72,22 @@ fun ModuleScreen(
                 )
             }
             item {
-                SectionDivider()
-                TerminalButton(label = "Back", onClick = onBack, modifier = Modifier.fillMaxWidth())
+                TerminalButton(
+                    label = "Back",
+                    onClick = onBack,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         } else {
             item {
                 TerminalSectionCard(
                     title = "DESCRIPTION",
                     content = {
-                        TerminalText(text = module.description, color = SandColors.TextPrimary, fontSize = 13.sp)
+                        TerminalText(
+                            text = module.description,
+                            color = SandColors.TextPrimary,
+                            fontSize = 14.sp
+                        )
                     }
                 )
             }
@@ -81,8 +95,8 @@ fun ModuleScreen(
                 TerminalSectionCard(
                     title = "OPERATING MODE",
                     content = {
-                        TerminalText(text = "Default: ${module.defaultMode.label}", color = SandColors.TextMuted, fontSize = 13.sp)
-                        TerminalText(text = "Root: ${RootStatus.NOT_ENABLED.display}", color = SandColors.TextMuted, fontSize = 13.sp)
+                        KeyValueRow(label = "Default", value = module.defaultMode.label)
+                        KeyValueRow(label = "Root", value = RootStatus.NOT_ENABLED.display)
                     }
                 )
             }
@@ -91,12 +105,17 @@ fun ModuleScreen(
                     title = "CAPABILITIES",
                     content = {
                         if (module.capabilities.isEmpty()) {
-                            TerminalText(text = "No capabilities declared.", color = SandColors.TextMuted, fontSize = 13.sp)
+                            TerminalText(
+                                text = "No capabilities declared.",
+                                color = SandColors.TextMuted,
+                                fontSize = 13.sp
+                            )
                         } else {
-                            module.capabilities.forEach { cap ->
+                            module.capabilities.forEachIndexed { index, cap ->
                                 CapabilityListItem(
                                     capability = cap,
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier.fillMaxWidth(),
+                                    showDivider = index < module.capabilities.lastIndex
                                 )
                             }
                         }
@@ -107,7 +126,10 @@ fun ModuleScreen(
                 TerminalSectionCard(
                     title = "IMPLEMENTATION STATUS",
                     content = {
-                        StatusBadge(text = module.status.badge)
+                        StatusBadge(
+                            text = module.status.badge,
+                            tone = statusTone(module.status.badge)
+                        )
                         TerminalText(
                             text = "No fabricated results will be displayed.",
                             color = SandColors.TextMuted,
@@ -118,8 +140,11 @@ fun ModuleScreen(
                 )
             }
             item {
-                SectionDivider()
-                TerminalButton(label = "Back", onClick = onBack, modifier = Modifier.fillMaxWidth())
+                TerminalButton(
+                    label = "Back",
+                    onClick = onBack,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }
