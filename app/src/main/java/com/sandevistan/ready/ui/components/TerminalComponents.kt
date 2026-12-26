@@ -73,7 +73,9 @@ fun TerminalText(
     color: Color = SandColors.TextPrimary,
     fontSize: TextUnit = 14.sp,
     bold: Boolean = false,
-    monospace: Boolean = true
+    monospace: Boolean = true,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip
 ) {
     Text(
         text = text,
@@ -82,7 +84,9 @@ fun TerminalText(
         fontSize = fontSize,
         lineHeight = (fontSize.value * 1.35f).sp,
         fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
-        fontFamily = if (monospace) FontFamily.Monospace else FontFamily.Default
+        fontFamily = if (monospace) FontFamily.Monospace else FontFamily.Default,
+        maxLines = maxLines,
+        overflow = overflow
     )
 }
 
@@ -162,12 +166,16 @@ fun ModuleCard(
                     text = descriptor.name,
                     color = SandColors.TextPrimary,
                     fontSize = 16.sp,
-                    bold = true
+                    bold = true,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
                 TerminalText(
                     text = "${descriptor.codeName}  •  ${descriptor.category}",
                     color = SandColors.TextMuted,
                     fontSize = 12.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = SandSpacing.xs)
                 )
                 StatusBadge(
@@ -201,12 +209,16 @@ fun CapabilityListItem(
             text = capability.name,
             color = SandColors.TextPrimary,
             fontSize = 13.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
         TerminalText(
             text = capability.requiredMode.label,
             color = SandColors.TextMuted,
-            fontSize = 11.sp
+            fontSize = 11.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
