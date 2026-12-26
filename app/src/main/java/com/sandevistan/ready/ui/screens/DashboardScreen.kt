@@ -135,7 +135,7 @@ fun DashboardScreen(
                             TerminalText(
                                 text = module.codeName,
                                 color = SandColors.TextMuted,
-                                fontSize = 10.sp,
+                                fontSize = 11.sp,
                                 monospace = true,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -179,7 +179,7 @@ fun DashboardScreen(
                             TerminalText(
                                 text = entry.status,
                                 color = SandColors.TextSecondary,
-                                fontSize = 10.sp,
+                                fontSize = 11.sp,
                                 monospace = true,
                                 maxLines = 1
                             )
@@ -195,7 +195,7 @@ fun DashboardScreen(
                                 TerminalText(
                                     text = entry.source,
                                     color = SandColors.TextMuted,
-                                    fontSize = 10.sp,
+                                    fontSize = 11.sp,
                                     monospace = true,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -238,7 +238,7 @@ fun DashboardScreen(
         }
 
         item {
-            OpsSection(title = "OPERATING CONSTRAINTS", trailing = telemetry.rootStatus.display) {
+            OpsSection(title = "OPERATING CONSTRAINTS", trailing = "LOCAL POLICY") {
                 KeyValueRow(label = "Mode", value = telemetry.operatingMode.label)
                 KeyValueRow(label = "Root", value = telemetry.rootStatus.display)
                 TerminalText(
