@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sandevistan.ready.ui.components.SectionDivider
@@ -41,7 +42,8 @@ fun ActivityScreen(
         contentPadding = PaddingValues(
             horizontal = SandDimens.screenHorizontal,
             vertical = SandDimens.screenHorizontal
-        )
+        ),
+        verticalArrangement = Arrangement.spacedBy(SandSpacing.xs)
     ) {
         item {
             TerminalText(text = "ACTIVITY", color = SandColors.TextPrimary, fontSize = 22.sp, bold = true)
@@ -74,31 +76,45 @@ fun ActivityScreen(
         } else {
             items(entries, key = { it.id }) { entry ->
                 Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = SandSpacing.xs),
-                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.medium,
                     colors = CardDefaults.cardColors(containerColor = SandColors.Surface),
                     border = BorderStroke(SandDimens.border, SandColors.BorderStrong)
                 ) {
                     Column(modifier = Modifier.padding(SandDimens.cardPadding)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.spacedBy(SandSpacing.sm),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
                         ) {
-                            TerminalText(text = entry.source, color = SandColors.TextPrimary, fontSize = 13.sp, bold = true)
-                            TerminalText(text = entry.status, color = SandColors.TextMuted, fontSize = 11.sp)
+                            TerminalText(
+                                text = entry.source,
+                                color = SandColors.TextPrimary,
+                                fontSize = 13.sp,
+                                bold = true,
+                                modifier = Modifier.weight(1f)
+                            )
+                            TerminalText(
+                                text = entry.status,
+                                color = SandColors.TextMuted,
+                                fontSize = 11.sp,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
                         }
                         TerminalText(
                             text = entry.action,
                             color = SandColors.TextPrimary,
                             fontSize = 13.sp,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(top = SandSpacing.xs)
                         )
                         TerminalText(
                             text = entry.details,
                             color = SandColors.TextMuted,
                             fontSize = 11.sp,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(top = SandSpacing.xs)
                         )
                     }
