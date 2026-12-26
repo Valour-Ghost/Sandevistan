@@ -1,8 +1,13 @@
 package com.sandevistan.ready.ui.navigation
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -11,21 +16,24 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.sandevistan.ready.ui.theme.SandColors
+import com.sandevistan.ready.ui.theme.SandDimens
 
-private data class BottomBarItem(val route: String, val label: String)
+private data class BottomBarItem(val route: String, val label: String, val index: String)
 
 private val bottomBarItems = listOf(
-    BottomBarItem(SandevistanRoute.Dashboard.route, "Dashboard"),
-    BottomBarItem(SandevistanRoute.Modules.route, "Modules"),
-    BottomBarItem(SandevistanRoute.Activity.route, "Activity"),
-    BottomBarItem(SandevistanRoute.Settings.route, "Settings")
+    BottomBarItem(SandevistanRoute.Dashboard.route, "Dashboard", "01"),
+    BottomBarItem(SandevistanRoute.Modules.route, "Modules", "02"),
+    BottomBarItem(SandevistanRoute.Activity.route, "Activity", "03"),
+    BottomBarItem(SandevistanRoute.Settings.route, "Settings", "04")
 )
 
 @Composable
@@ -36,9 +44,9 @@ fun SandevistanBottomBar(navController: NavController) {
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        shape = MaterialTheme.shapes.extraSmall,
         color = SandColors.Surface,
-        border = BorderStroke(1.dp, SandColors.Border)
+        border = BorderStroke(SandDimens.border, SandColors.BorderStrong)
     ) {
         NavigationBar(
             containerColor = Color.Transparent,
@@ -52,16 +60,25 @@ fun SandevistanBottomBar(navController: NavController) {
                         if (!selected) navController.navigateToTab(item.route)
                     },
                     icon = {
-                        Text(
-                            text = if (selected) "●" else "○",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = if (selected) SandColors.TextPrimary else SandColors.TextMuted
-                        )
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(
+                                Modifier
+                                    .size(width = 20.dp, height = 2.dp)
+                                    .background(if (selected) SandColors.TextPrimary else Color.Transparent)
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = item.index,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (selected) SandColors.TextPrimary else SandColors.TextMuted
+                            )
+                        }
                     },
                     label = {
                         Text(
-                            text = item.label,
-                            style = MaterialTheme.typography.labelMedium,
+                            text = item.label.uppercase(),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             color = if (selected) SandColors.TextPrimary else SandColors.TextMuted
@@ -72,7 +89,7 @@ fun SandevistanBottomBar(navController: NavController) {
                         selectedTextColor = SandColors.TextPrimary,
                         unselectedIconColor = SandColors.TextMuted,
                         unselectedTextColor = SandColors.TextMuted,
-                        indicatorColor = SandColors.SurfaceElevated
+                        indicatorColor = Color.Transparent
                     )
                 )
             }
