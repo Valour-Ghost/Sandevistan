@@ -85,7 +85,7 @@ fun ScreenHeader(
                 TerminalText(
                     text = kicker ?: "SECURITY OPERATIONS",
                     color = SandColors.TextSecondary,
-                    fontSize = 10.sp,
+                    fontSize = 11.sp,
                     monospace = true,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -101,7 +101,7 @@ fun ScreenHeader(
             TerminalText(
                 text = "SDV / 01",
                 color = SandColors.TextMuted,
-                fontSize = 10.sp,
+                fontSize = 11.sp,
                 monospace = true,
                 maxLines = 1
             )
@@ -162,7 +162,7 @@ fun OpsSection(
                 TerminalText(
                     text = trailing,
                     color = SandColors.TextSecondary,
-                    fontSize = 9.sp,
+                    fontSize = 11.sp,
                     monospace = true,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -209,7 +209,7 @@ private fun OperationStatusCell(
         TerminalText(
             text = label,
             color = SandColors.TextMuted,
-            fontSize = 9.sp,
+            fontSize = 11.sp,
             monospace = true,
             maxLines = 1
         )
@@ -357,7 +357,7 @@ fun CommandMetric(
         TerminalText(
             text = label,
             color = SandColors.TextMuted,
-            fontSize = 9.sp,
+            fontSize = 11.sp,
             monospace = true,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -374,7 +374,7 @@ fun CommandMetric(
         TerminalText(
             text = detail,
             color = SandColors.TextSecondary,
-            fontSize = 9.sp,
+            fontSize = 11.sp,
             monospace = true,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -522,7 +522,7 @@ fun ModuleCard(
                 TerminalText(
                     text = descriptor.codeName,
                     color = SandColors.TextSecondary,
-                    fontSize = 10.sp,
+                    fontSize = 11.sp,
                     monospace = true,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -531,7 +531,7 @@ fun ModuleCard(
                 TerminalText(
                     text = descriptor.category,
                     color = SandColors.TextMuted,
-                    fontSize = 9.sp,
+                    fontSize = 11.sp,
                     monospace = true,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -595,7 +595,7 @@ fun CapabilityListItem(
             TerminalText(
                 text = capability.id,
                 color = SandColors.TextMuted,
-                fontSize = 10.sp,
+                fontSize = 11.sp,
                 monospace = true,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -612,10 +612,11 @@ fun CapabilityListItem(
                 value = capability.requiredMode.label,
                 modifier = Modifier.padding(top = 4.dp)
             )
-            KeyValueRow(
-                label = "Permissions",
-                value = capability.requiredPermissions.joinToString("\n").ifEmpty { "None declared" }
-            )
+            if (capability.requiredPermissions.isNotEmpty()) {
+                capability.requiredPermissions.forEach { permission ->
+                    KeyValueRow(label = "Permission", value = permission)
+                }
+            }
         }
     }
     if (showDivider) {
@@ -625,7 +626,7 @@ fun CapabilityListItem(
 
 @Composable
 fun formatActivityTimestamp(timestamp: Long): String = remember(timestamp) {
-    SimpleDateFormat("yyyy-MM-dd  HH:mm:ss", Locale.getDefault()).format(Date(timestamp))
+    SimpleDateFormat("dd MMM yyyy / HH:mm:ss", Locale.getDefault()).format(Date(timestamp))
 }
 
 @Composable
@@ -655,9 +656,9 @@ fun ActivityEntryRow(
                 verticalArrangement = Arrangement.Center
             ) {
                 TerminalText(
-                    text = formatActivityTimestamp(timestamp).take(10).replace("-", "\n"),
+                    text = formatActivityTimestamp(timestamp).take(6),
                     color = SandColors.TextSecondary,
-                    fontSize = 8.sp,
+                    fontSize = 11.sp,
                     monospace = true,
                     maxLines = 3
                 )
@@ -671,7 +672,7 @@ fun ActivityEntryRow(
                     TerminalText(
                         text = source,
                         color = SandColors.TextSecondary,
-                        fontSize = 10.sp,
+                        fontSize = 11.sp,
                         monospace = true,
                         bold = true,
                         maxLines = 1,
@@ -692,7 +693,7 @@ fun ActivityEntryRow(
                 TerminalText(
                     text = formatActivityTimestamp(timestamp),
                     color = SandColors.TextMuted,
-                    fontSize = 10.sp,
+                    fontSize = 11.sp,
                     monospace = true,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
