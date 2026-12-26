@@ -21,7 +21,7 @@ fun SandevistanTerminalTheme(content: @Composable () -> Unit) {
             onSurfaceVariant = SandColors.TextSecondary,
             outline = SandColors.Border,
             outlineVariant = SandColors.BorderStrong,
-            error = Color(0xFFE0E0E0),
+            error = SandColors.DangerText,
             onError = SandColors.Background
         ),
         typography = SandTypography,
