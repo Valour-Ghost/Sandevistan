@@ -135,6 +135,7 @@ fun ModuleScreen(
                         module.capabilities.forEachIndexed { index, capability ->
                             CapabilityListItem(
                                 capability = capability,
+                                index = index,
                                 modifier = Modifier.fillMaxWidth(),
                                 showDivider = index < module.capabilities.lastIndex
                             )
