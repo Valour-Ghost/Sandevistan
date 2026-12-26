@@ -15,10 +15,12 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sandevistan.ready.ui.components.ScreenHeader
 import com.sandevistan.ready.ui.components.SectionDivider
 import com.sandevistan.ready.ui.components.TerminalButton
 import com.sandevistan.ready.ui.components.TerminalSectionCard
@@ -43,14 +45,13 @@ fun ActivityScreen(
             horizontal = SandDimens.screenHorizontal,
             vertical = SandDimens.screenHorizontal
         ),
-        verticalArrangement = Arrangement.spacedBy(SandSpacing.xs)
+        verticalArrangement = Arrangement.spacedBy(SandDimens.cardGap)
     ) {
         item {
-            TerminalText(text = "ACTIVITY", color = SandColors.TextPrimary, fontSize = 22.sp, bold = true)
-            TerminalText(
-                text = "Local activity log and operation history.",
-                color = SandColors.TextMuted,
-                fontSize = 13.sp
+            ScreenHeader(
+                title = "ACTIVITY",
+                kicker = "${entries.size} ENTRIES",
+                subtitle = "Local activity log and operation history."
             )
             SectionDivider()
         }
@@ -68,7 +69,8 @@ fun ActivityScreen(
                         TerminalText(
                             text = "Activity entries will appear here as modules are used.",
                             color = SandColors.TextMuted,
-                            fontSize = 12.sp
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(top = SandSpacing.xs)
                         )
                     }
                 )
@@ -79,26 +81,29 @@ fun ActivityScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.medium,
                     colors = CardDefaults.cardColors(containerColor = SandColors.Surface),
-                    border = BorderStroke(SandDimens.border, SandColors.BorderStrong)
+                    border = BorderStroke(SandDimens.border, SandColors.Border)
                 ) {
                     Column(modifier = Modifier.padding(SandDimens.cardPadding)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(SandSpacing.sm),
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             TerminalText(
                                 text = entry.source,
                                 color = SandColors.TextPrimary,
                                 fontSize = 13.sp,
                                 bold = true,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f)
                             )
                             TerminalText(
                                 text = entry.status,
                                 color = SandColors.TextMuted,
                                 fontSize = 11.sp,
-                                modifier = Modifier.weight(1f, fill = false)
+                                monospace = true,
+                                maxLines = 1
                             )
                         }
                         TerminalText(
@@ -112,7 +117,7 @@ fun ActivityScreen(
                         TerminalText(
                             text = entry.details,
                             color = SandColors.TextMuted,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             maxLines = 3,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(top = SandSpacing.xs)
@@ -123,7 +128,6 @@ fun ActivityScreen(
         }
 
         item {
-            SectionDivider()
             TerminalButton(
                 label = "Clear Log",
                 onClick = { viewModel.clearActivity() },
