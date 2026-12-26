@@ -9,10 +9,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.sandevistan.ready.core.model.RootStatus
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sandevistan.ready.core.registry.ModuleRegistry
 import com.sandevistan.ready.ui.components.CapabilityListItem
 import com.sandevistan.ready.ui.components.KeyValueRow
@@ -26,14 +27,17 @@ import com.sandevistan.ready.ui.components.statusTone
 import com.sandevistan.ready.ui.theme.SandColors
 import com.sandevistan.ready.ui.theme.SandDimens
 import com.sandevistan.ready.ui.theme.SandSpacing
+import com.sandevistan.ready.ui.viewmodel.SandevistanViewModel
 
 @Composable
 fun ModuleScreen(
     id: String,
     padding: PaddingValues,
+    viewModel: SandevistanViewModel,
     onBack: () -> Unit
 ) {
     val module = ModuleRegistry.getById(id)
+    val telemetry by viewModel.telemetry.collectAsStateWithLifecycle()
 
     LazyColumn(
         modifier = Modifier
@@ -92,7 +96,7 @@ fun ModuleScreen(
                         TerminalText(
                             text = "IMPLEMENTATION",
                             color = SandColors.TextMuted,
-                            fontSize = 10.sp,
+                            fontSize = 11.sp,
                             monospace = true,
                             modifier = Modifier.weight(1f)
                         )
@@ -110,9 +114,9 @@ fun ModuleScreen(
                         value = module.defaultMode.label,
                         showDivider = true
                     )
-                    KeyValueRow(label = "Root status", value = RootStatus.NOT_ENABLED.display)
+                    KeyValueRow(label = "Root status", value = telemetry.rootStatus.display)
                     TerminalText(
-                        text = "Capabilities retain their declared mode requirements. No privileged access is enabled by this interface.",
+                        text = telemetry.rootStatus.detail,
                         color = SandColors.TextSecondary,
                         fontSize = 13.sp,
                         modifier = Modifier.padding(top = SandSpacing.md)
@@ -145,6 +149,24 @@ fun ModuleScreen(
             }
             item {
                 OpsSection(title = "IMPLEMENTATION STATUS", trailing = "REGISTRY DATA") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = SandSpacing.md),
+                        horizontalArrangement = Arrangement.spacedBy(SandSpacing.md)
+                    ) {
+                        TerminalText(
+                            text = "REGISTRY STATUS",
+                            color = SandColors.TextMuted,
+                            fontSize = 11.sp,
+                            monospace = true,
+                            modifier = Modifier.weight(1f)
+                        )
+                        StatusBadge(
+                            text = module.status.badge,
+                            tone = statusTone(module.status.badge)
+                        )
+                    }
                     TerminalText(
                         text = "No fabricated results will be displayed. Availability and mode information come directly from the module registry.",
                         color = SandColors.TextSecondary,
