@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -87,8 +87,9 @@ fun ActivityScreen(
                 )
             }
         } else {
-            items(entries, key = { it.id }) { entry ->
+            itemsIndexed(entries, key = { _, entry -> entry.id }) { index, entry ->
                 ActivityEntryRow(
+                    index = index,
                     timestamp = entry.timestamp,
                     source = entry.source,
                     status = entry.status,
