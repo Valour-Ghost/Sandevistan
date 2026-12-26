@@ -2,6 +2,7 @@ package com.sandevistan.ready.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,11 +14,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -25,7 +24,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -42,9 +40,7 @@ import com.sandevistan.ready.ui.theme.SandSpacing
 
 enum class StatusTone { Neutral, Warning, Danger }
 
-/**
- * Shared screen header so every destination has identical top hierarchy.
- */
+/** A consistent editorial masthead for every destination. */
 @Composable
 fun ScreenHeader(
     title: String,
@@ -52,39 +48,95 @@ fun ScreenHeader(
     kicker: String? = null,
     subtitle: String? = null
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = SandSpacing.sm, bottom = SandSpacing.xl)
+    ) {
         if (kicker != null) {
             TerminalText(
                 text = kicker,
-                color = SandColors.TextMuted,
+                color = SandColors.TextSecondary,
                 fontSize = 11.sp,
                 monospace = true,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(Modifier.height(SandSpacing.xs))
+            Spacer(Modifier.height(SandSpacing.md))
         }
-        TerminalText(
-            text = title,
-            color = SandColors.TextPrimary,
-            fontSize = 22.sp,
-            bold = true,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SandSpacing.md)
+        ) {
+            Box(
+                Modifier
+                    .width(3.dp)
+                    .height(34.dp)
+                    .background(SandColors.TextPrimary)
+            )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.displaySmall,
+                color = SandColors.TextPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
         if (subtitle != null) {
-            TerminalText(
+            Text(
                 text = subtitle,
-                color = SandColors.TextMuted,
-                fontSize = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
+                color = SandColors.TextSecondary,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = SandSpacing.xs)
+                modifier = Modifier.padding(start = 15.dp, top = SandSpacing.sm)
             )
         }
     }
 }
 
+/** Flat, bordered section: structure without a stack of decorative cards. */
+@Composable
+fun OpsSection(
+    title: String,
+    modifier: Modifier = Modifier,
+    trailing: String? = null,
+    content: @Composable () -> Unit
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = SandSpacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SandSpacing.sm)
+        ) {
+            Box(Modifier.size(4.dp).background(SandColors.TextPrimary))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = SandColors.TextPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            if (trailing != null) {
+                TerminalText(
+                    text = trailing,
+                    color = SandColors.TextMuted,
+                    fontSize = 10.sp,
+                    monospace = true,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        SectionDivider(modifier = Modifier.padding(bottom = SandSpacing.xs))
+        content()
+    }
+}
+
+/** Retained for self-contained notices and unknown-state panels. */
 @Composable
 fun TerminalSectionCard(
     modifier: Modifier = Modifier,
@@ -93,22 +145,21 @@ fun TerminalSectionCard(
     accent: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    Card(
+    Surface(
         modifier = modifier
             .fillMaxWidth()
             .padding(padding),
         shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = SandColors.Surface),
-        border = BorderStroke(SandDimens.border, SandColors.Border)
+        color = SandColors.Surface,
+        border = BorderStroke(SandDimens.border, SandColors.BorderStrong)
     ) {
         Column(modifier = Modifier.padding(SandDimens.cardPadding)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (accent) {
                     Box(
                         modifier = Modifier
-                            .width(SandDimens.accentBarWidth)
-                            .height(SandDimens.accentBarHeight)
-                            .clip(RoundedCornerShape(50))
+                            .width(3.dp)
+                            .height(18.dp)
                             .background(SandColors.Accent)
                     )
                     Spacer(Modifier.width(SandSpacing.sm))
@@ -116,7 +167,7 @@ fun TerminalSectionCard(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
-                    color = SandColors.TextMuted,
+                    color = SandColors.TextPrimary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -127,10 +178,7 @@ fun TerminalSectionCard(
     }
 }
 
-/**
- * Text primitive. Sans-serif by default; pass `monospace = true` for technical
- * identifiers, codes and system values.
- */
+/** Sans-serif interface copy; monospace only for technical identifiers and values. */
 @Composable
 fun TerminalText(
     text: String,
@@ -147,48 +195,94 @@ fun TerminalText(
         modifier = modifier,
         color = color,
         fontSize = fontSize,
-        lineHeight = (fontSize.value * 1.35f).sp,
-        fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal,
+        lineHeight = (fontSize.value * 1.4f).sp,
+        fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
         fontFamily = if (monospace) FontFamily.Monospace else FontFamily.SansSerif,
         maxLines = maxLines,
         overflow = overflow
     )
 }
 
-/**
- * Label/value row used for system and device facts.
- * Label uses sans-serif, value uses monospace for technical strings.
- */
+/** Live system facts use aligned rows rather than small, low-contrast card copy. */
 @Composable
 fun KeyValueRow(
     label: String,
     value: String,
     modifier: Modifier = Modifier,
-    monospaceValue: Boolean = true
+    monospaceValue: Boolean = true,
+    showDivider: Boolean = false
 ) {
-    Row(
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 10.dp),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(SandSpacing.md)
+        ) {
+            TerminalText(
+                text = label,
+                color = SandColors.TextMuted,
+                fontSize = 12.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(0.38f)
+            )
+            TerminalText(
+                text = value,
+                color = SandColors.TextPrimary,
+                fontSize = 13.sp,
+                monospace = monospaceValue,
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(0.62f)
+            )
+        }
+        if (showDivider) {
+            Box(Modifier.fillMaxWidth().height(1.dp).background(SandColors.Border))
+        }
+    }
+}
+
+/** Compact live metric with a real border and an unambiguous value hierarchy. */
+@Composable
+fun CommandMetric(
+    label: String,
+    value: String,
+    detail: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
         modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = SandSpacing.xs),
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(SandSpacing.md)
+            .background(SandColors.Surface)
+            .border(SandDimens.border, SandColors.BorderStrong, MaterialTheme.shapes.medium)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         TerminalText(
             text = label,
             color = SandColors.TextMuted,
-            fontSize = 13.sp,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(0.42f)
+            fontSize = 10.sp,
+            monospace = true,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
         TerminalText(
             text = value,
-            color = SandColors.TextSecondary,
-            fontSize = 13.sp,
-            monospace = monospaceValue,
-            maxLines = 4,
+            color = SandColors.TextPrimary,
+            fontSize = 25.sp,
+            bold = true,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(0.58f)
+            modifier = Modifier.padding(top = 6.dp)
+        )
+        TerminalText(
+            text = detail,
+            color = SandColors.TextSecondary,
+            fontSize = 10.sp,
+            monospace = true,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 2.dp)
         )
     }
 }
@@ -203,11 +297,11 @@ fun TerminalButton(
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = SandDimens.buttonHeight),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.small,
         contentPadding = PaddingValues(horizontal = SandSpacing.lg, vertical = 0.dp),
         border = BorderStroke(
             SandDimens.border,
-            if (primary) SandColors.BorderStrong else SandColors.Border
+            if (primary) SandColors.TextPrimary else SandColors.BorderStrong
         ),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = if (primary) SandColors.TextPrimary else SandColors.SurfaceElevated,
@@ -215,7 +309,7 @@ fun TerminalButton(
         )
     ) {
         Text(
-            text = label,
+            text = label.uppercase(),
             style = MaterialTheme.typography.labelLarge,
             maxLines = 1,
             softWrap = false,
@@ -232,38 +326,37 @@ fun StatusBadge(
     tone: StatusTone = StatusTone.Neutral
 ) {
     val borderColor = when (tone) {
-        StatusTone.Neutral -> SandColors.Border
+        StatusTone.Neutral -> SandColors.BorderStrong
         StatusTone.Warning -> SandColors.WarningBorder
         StatusTone.Danger -> SandColors.DangerBorder
     }
     val surfaceColor = when (tone) {
-        StatusTone.Neutral -> SandColors.SurfacePressed
+        StatusTone.Neutral -> SandColors.SurfaceElevated
         StatusTone.Warning -> SandColors.WarningSurface
         StatusTone.Danger -> SandColors.DangerSurface
     }
     val textColor = when (tone) {
-        StatusTone.Neutral -> SandColors.TextSecondary
+        StatusTone.Neutral -> SandColors.TextPrimary
         StatusTone.Warning -> SandColors.WarningText
         StatusTone.Danger -> SandColors.DangerText
     }
     Surface(
         modifier = modifier,
         color = surfaceColor,
-        shape = RoundedCornerShape(50),
+        shape = MaterialTheme.shapes.extraSmall,
         border = BorderStroke(SandDimens.border, borderColor)
     ) {
         Text(
-            text = text,
+            text = text.uppercase(),
             style = MaterialTheme.typography.labelSmall,
             color = textColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = SandSpacing.sm, vertical = SandSpacing.xs)
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
         )
     }
 }
 
-/** Maps the registry's status badge string to a muted display tone. */
 fun statusTone(badge: String): StatusTone = when (badge.uppercase()) {
     "NOT AVAILABLE" -> StatusTone.Warning
     else -> StatusTone.Neutral
@@ -275,28 +368,35 @@ fun ModuleCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Card(
+    Surface(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
         shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = SandColors.Surface),
-        border = BorderStroke(SandDimens.border, SandColors.Border)
+        color = SandColors.Surface,
+        border = BorderStroke(SandDimens.border, SandColors.BorderStrong)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(SandDimens.cardPadding),
+                .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(SandSpacing.md)
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            TerminalText(
-                text = descriptor.index.toString().padStart(2, '0'),
-                color = SandColors.TextMuted,
-                fontSize = 13.sp,
-                monospace = true,
-                maxLines = 1
-            )
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .border(SandDimens.border, SandColors.Border, MaterialTheme.shapes.small),
+                contentAlignment = Alignment.Center
+            ) {
+                TerminalText(
+                    text = descriptor.index.toString().padStart(2, '0'),
+                    color = SandColors.TextPrimary,
+                    fontSize = 13.sp,
+                    monospace = true,
+                    maxLines = 1
+                )
+            }
             Column(modifier = Modifier.weight(1f)) {
                 TerminalText(
                     text = descriptor.name,
@@ -307,23 +407,23 @@ fun ModuleCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 TerminalText(
-                    text = "${descriptor.codeName}  •  ${descriptor.category}",
+                    text = "${descriptor.codeName}  /  ${descriptor.category}",
                     color = SandColors.TextMuted,
-                    fontSize = 12.sp,
+                    fontSize = 11.sp,
                     monospace = true,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = SandSpacing.xs)
+                    modifier = Modifier.padding(top = 3.dp)
                 )
                 StatusBadge(
                     text = descriptor.status.badge,
                     tone = statusTone(descriptor.status.badge),
-                    modifier = Modifier.padding(top = SandSpacing.sm)
+                    modifier = Modifier.padding(top = 10.dp)
                 )
             }
             TerminalText(
-                text = "›",
-                color = SandColors.TextMuted,
+                text = "→",
+                color = SandColors.TextPrimary,
                 fontSize = 22.sp,
                 maxLines = 1,
                 modifier = Modifier.align(Alignment.CenterVertically)
@@ -342,31 +442,76 @@ fun CapabilityListItem(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 44.dp)
-                .padding(vertical = SandSpacing.xs),
+                .heightIn(min = 48.dp)
+                .padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(SandSpacing.sm)
+            horizontalArrangement = Arrangement.spacedBy(SandSpacing.md)
         ) {
             TerminalText(
                 text = capability.name,
                 color = SandColors.TextPrimary,
-                fontSize = 13.sp,
+                fontSize = 14.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
-            TerminalText(
-                text = capability.requiredMode.label,
-                color = SandColors.TextMuted,
-                fontSize = 11.sp,
-                monospace = true,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            StatusBadge(text = capability.requiredMode.label)
         }
         if (showDivider) {
-            SectionDivider()
+            Box(Modifier.fillMaxWidth().height(1.dp).background(SandColors.Border))
         }
+    }
+}
+
+/** Log content is separated by rules, not a card for every event. */
+@Composable
+fun ActivityEntryRow(
+    source: String,
+    status: String,
+    action: String,
+    details: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 14.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(SandSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TerminalText(
+                text = source,
+                color = SandColors.TextSecondary,
+                fontSize = 11.sp,
+                monospace = true,
+                bold = true,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            StatusBadge(text = status)
+        }
+        TerminalText(
+            text = action,
+            color = SandColors.TextPrimary,
+            fontSize = 15.sp,
+            bold = true,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 10.dp)
+        )
+        TerminalText(
+            text = details,
+            color = SandColors.TextSecondary,
+            fontSize = 13.sp,
+            maxLines = 4,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+        SectionDivider(modifier = Modifier.padding(top = 14.dp))
     }
 }
 
@@ -375,9 +520,7 @@ fun SectionDivider(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = SandSpacing.sm)
             .height(1.dp)
-            .clip(RoundedCornerShape(50))
-            .background(SandColors.Border.copy(alpha = 0.6f))
+            .background(SandColors.Border)
     )
 }
