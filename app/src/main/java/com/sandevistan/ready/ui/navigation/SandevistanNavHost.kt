@@ -1,5 +1,7 @@
 package com.sandevistan.ready.ui.navigation
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -30,7 +32,11 @@ fun SandevistanNavHost() {
         NavHost(
             navController = navController,
             startDestination = SandevistanRoute.Dashboard.route,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            enterTransition = { EnterTransition.None },
+            exitTransition = { ExitTransition.None },
+            popEnterTransition = { EnterTransition.None },
+            popExitTransition = { ExitTransition.None }
         ) {
             composable(SandevistanRoute.Dashboard.route) {
                 DashboardScreen(
