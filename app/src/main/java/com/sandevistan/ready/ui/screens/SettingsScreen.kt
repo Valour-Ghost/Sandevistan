@@ -13,10 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.sandevistan.ready.core.model.OperatingMode
-import com.sandevistan.ready.core.model.RootStatus
+import com.sandevistan.ready.core.registry.ModuleRegistry
 import com.sandevistan.ready.ui.components.KeyValueRow
 import com.sandevistan.ready.ui.components.OpsSection
+import com.sandevistan.ready.ui.components.OperationStatusStrip
 import com.sandevistan.ready.ui.components.ScreenHeader
 import com.sandevistan.ready.ui.components.TerminalButton
 import com.sandevistan.ready.ui.components.TerminalText
@@ -77,6 +77,14 @@ fun SettingsScreen(
         }
 
         item {
+            OperationStatusStrip(
+                mode = telemetry.operatingMode.label,
+                root = telemetry.rootStatus.display,
+                modules = ModuleRegistry.modules.size.toString().padStart(2, '0')
+            )
+        }
+
+        item {
             OpsSection(title = "APPLICATION", trailing = "SANDEVISTAN") {
                 applicationFacts.forEachIndexed { index, (label, value) ->
                     KeyValueRow(
@@ -101,18 +109,18 @@ fun SettingsScreen(
         }
 
         item {
-            OpsSection(title = "OPERATING MODE", trailing = "NON-ROOT") {
-                KeyValueRow(label = "Default mode", value = OperatingMode.NON_ROOT.label)
+            OpsSection(title = "OPERATING MODE", trailing = telemetry.operatingMode.label) {
+                KeyValueRow(label = "Default mode", value = telemetry.operatingMode.label)
                 TerminalText(
-                    text = OperatingMode.NON_ROOT.description,
+                    text = telemetry.operatingMode.description,
                     color = SandColors.TextSecondary,
                     fontSize = 13.sp,
                     modifier = Modifier.padding(vertical = SandSpacing.sm)
                 )
-                KeyValueRow(label = "Root mode", value = RootStatus.NOT_ENABLED.display)
+                KeyValueRow(label = "Root mode", value = telemetry.rootStatus.display)
                 Column(modifier = Modifier.padding(top = SandSpacing.sm)) {
                     TerminalText(
-                        text = RootStatus.NOT_ENABLED.detail,
+                        text = telemetry.rootStatus.detail,
                         color = SandColors.TextSecondary,
                         fontSize = 13.sp
                     )
